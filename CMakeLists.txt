@@ -9,7 +9,15 @@ set(APP_SRC_FILES
   fsw/src/lc_utils.c
 )
 
-include_directories(${APPLICATION_PLATFORM_INC_LIST})
+if (CFE_EDS_ENABLED)
+  list(APPEND APP_SRC_FILES
+    fsw/src/lc_eds_dispatch.c
+  )
+else()
+  list(APPEND APP_SRC_FILES
+    fsw/src/lc_dispatch.c
+  )
+endif()
 
 # Create the app module
 add_cfe_app(lc ${APP_SRC_FILES})

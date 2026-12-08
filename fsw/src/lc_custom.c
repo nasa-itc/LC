@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -28,9 +27,10 @@
 *************************************************************************/
 #include "lc_custom.h"
 #include "lc_tbldefs.h"
-#include "lc_events.h"
+#include "lc_eventids.h"
 #include "lc_mission_cfg.h"
 #include "lc_msg.h"
+#include "lc_msgids.h"
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 /*                                                                 */
@@ -41,17 +41,16 @@
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 void LC_ExecuteRTS(uint16 RTSId)
 {
-    LC_RTSRequest_t RTSRequest;
+    LC_RTSRequestCmd_t RTSRequest;
 
     memset(&RTSRequest, 0, sizeof(RTSRequest));
 
-    CFE_MSG_Init(&RTSRequest.CmdHeader.Msg, CFE_SB_ValueToMsgId(LC_RTS_REQ_MID), sizeof(LC_RTSRequest_t));
+    CFE_MSG_Init(CFE_MSG_PTR(RTSRequest.CommandHeader), CFE_SB_ValueToMsgId(LC_RTS_REQ_MID), sizeof(RTSRequest));
+    CFE_MSG_SetFcnCode(CFE_MSG_PTR(RTSRequest.CommandHeader), LC_RTS_REQ_CC);
 
-    CFE_MSG_SetFcnCode(&RTSRequest.CmdHeader.Msg, LC_RTS_REQ_CC);
+    RTSRequest.Payload.RTSId = RTSId;
 
-    RTSRequest.RTSId = RTSId;
-
-    CFE_SB_TransmitMsg(&RTSRequest.CmdHeader.Msg, true);
+    CFE_SB_TransmitMsg(CFE_MSG_PTR(RTSRequest.CommandHeader), true);
 
     return;
 }
@@ -63,8 +62,10 @@ void LC_ExecuteRTS(uint16 RTSId)
 /* NOTE: For complete prolog information, see 'lc_custom.h'        */
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-uint8 LC_CustomFunction(uint16 WatchIndex, uint32 ProcessedWPData, const CFE_SB_Buffer_t *BufPtr,
-                        uint32 WDTCustomFuncArg)
+uint8 LC_CustomFunction(uint16                 WatchIndex,
+                        uint32                 ProcessedWPData,
+                        const CFE_SB_Buffer_t *BufPtr,
+                        uint32                 WDTCustomFuncArg)
 {
     uint8 EvalResult = LC_WATCH_FALSE;
 
@@ -83,7 +84,9 @@ uint8 LC_CustomFunction(uint16 WatchIndex, uint32 ProcessedWPData, const CFE_SB_
         case 0x0000:
         case 0x0001:
         default:
-            CFE_EVS_SendEvent(LC_CFCALL_ERR_EID, CFE_EVS_EventType_ERROR, "Unexpected LC_CustomFunction call: WP = %d",
+            CFE_EVS_SendEvent(LC_CFCALL_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Unexpected LC_CustomFunction call: WP = %d",
                               WatchIndex);
             break;
 

@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -19,7 +18,7 @@
 
 /**
  * @file
- *   The CFS Limit Checker (LC) is a table driven application
+ *   The CFS Limit Checker (LC) is a table-driven application
  *   that provides telemetry monitoring and autonomous response
  *   capabilities to Core Flight Executive (cFE) based systems.
  */
@@ -28,15 +27,15 @@
 ** Includes
 *************************************************************************/
 #include "lc_app.h"
-#include "lc_events.h"
+#include "lc_eventids.h"
 #include "lc_msgids.h"
 #include "lc_perfids.h"
 #include "lc_version.h"
 #include "lc_cmds.h"
+#include "lc_dispatch.h"
 #include "lc_action.h"
 #include "lc_watch.h"
 #include "lc_utils.h"
-#include "cfe_platform_cfg.h"
 #include "lc_platform_cfg.h"
 #include "lc_mission_cfg.h" /* Leave these two last to make sure all   */
 #include "lc_verify.h"      /* LC configuration parameters are checked */
@@ -116,9 +115,14 @@ void LC_AppMain(void)
              * expected, the routine actions are done here instead. */
             Status = LC_PerformMaintenance();
         }
+        else if (Status == CFE_SB_NO_MESSAGE)
+        {
+            /* no action, but also no error */
+            Status = CFE_SUCCESS;
+        }
         else if (Status == CFE_SUCCESS)
         {
-            Status = LC_AppPipe(BufPtr);
+            LC_AppPipe(BufPtr);
         }
 
         /*
@@ -144,7 +148,9 @@ void LC_AppMain(void)
         /*
         ** Send an event describing the reason for the termination
         */
-        CFE_EVS_SendEvent(LC_TASK_EXIT_EID, CFE_EVS_EventType_CRITICAL, "Task terminating, err = 0x%08X",
+        CFE_EVS_SendEvent(LC_TASK_EXIT_EID,
+                          CFE_EVS_EventType_CRITICAL,
+                          "Task terminating, err = 0x%08X",
                           (unsigned int)Status);
 
         /*
@@ -178,9 +184,9 @@ void LC_AppMain(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_AppInit(void)
+CFE_Status_t LC_AppInit(void)
 {
-    int32 Status = CFE_SUCCESS;
+    CFE_Status_t Status = CFE_SUCCESS;
 
     /*
     ** Zero out the global data structures...
@@ -215,8 +221,13 @@ int32 LC_AppInit(void)
         ** If we get here, all is good
         ** Issue the application startup event message
         */
-        CFE_EVS_SendEvent(LC_INIT_INF_EID, CFE_EVS_EventType_INFORMATION, "LC Initialized. Version %d.%d.%d.%d",
-                          LC_MAJOR_VERSION, LC_MINOR_VERSION, LC_REVISION, LC_MISSION_REV);
+        CFE_EVS_SendEvent(LC_INIT_INF_EID,
+                          CFE_EVS_EventType_INFORMATION,
+                          "LC Initialized. Version %d.%d.%d.%d",
+                          LC_MAJOR_VERSION,
+                          LC_MINOR_VERSION,
+                          LC_REVISION,
+                          LC_MISSION_REV);
     }
 
     return Status;
@@ -228,9 +239,9 @@ int32 LC_AppInit(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_EvsInit(void)
+CFE_Status_t LC_EvsInit(void)
 {
-    int32 Status = CFE_SUCCESS;
+    CFE_Status_t Status = CFE_SUCCESS;
 
     /*
     ** If an application event filter table is added
@@ -256,14 +267,16 @@ int32 LC_EvsInit(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_SbInit(void)
+CFE_Status_t LC_SbInit(void)
 {
-    int32 Status = CFE_SUCCESS;
+    CFE_Status_t Status = CFE_SUCCESS;
 
     /*
     ** Initialize housekeeping packet...
     */
-    CFE_MSG_Init(&LC_OperData.HkPacket.TlmHeader.Msg, CFE_SB_ValueToMsgId(LC_HK_TLM_MID), sizeof(LC_HkPacket_t));
+    CFE_MSG_Init(CFE_MSG_PTR(LC_OperData.HkPacket.TelemetryHeader),
+                 CFE_SB_ValueToMsgId(LC_HK_TLM_MID),
+                 sizeof(LC_HkPacket_t));
 
     /*
     ** Create Software Bus message pipe...
@@ -271,7 +284,9 @@ int32 LC_SbInit(void)
     Status = CFE_SB_CreatePipe(&LC_OperData.CmdPipe, LC_PIPE_DEPTH, LC_PIPE_NAME);
     if (Status != CFE_SUCCESS)
     {
-        CFE_EVS_SendEvent(LC_CR_PIPE_ERR_EID, CFE_EVS_EventType_ERROR, "Error Creating LC Pipe, RC=0x%08X",
+        CFE_EVS_SendEvent(LC_CR_PIPE_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "Error Creating LC Pipe, RC=0x%08X",
                           (unsigned int)Status);
     }
 
@@ -283,8 +298,10 @@ int32 LC_SbInit(void)
         Status = CFE_SB_Subscribe(CFE_SB_ValueToMsgId(LC_SEND_HK_MID), LC_OperData.CmdPipe);
         if (Status != CFE_SUCCESS)
         {
-            CFE_EVS_SendEvent(LC_SUB_HK_REQ_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "Error Subscribing to HK Request, MID=0x%08X, RC=0x%08X", LC_SEND_HK_MID,
+            CFE_EVS_SendEvent(LC_SUB_HK_REQ_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error Subscribing to HK Request, MID=0x%08X, RC=0x%08X",
+                              LC_SEND_HK_MID,
                               (unsigned int)Status);
         }
     }
@@ -297,8 +314,11 @@ int32 LC_SbInit(void)
         Status = CFE_SB_Subscribe(CFE_SB_ValueToMsgId(LC_CMD_MID), LC_OperData.CmdPipe);
         if (Status != CFE_SUCCESS)
         {
-            CFE_EVS_SendEvent(LC_SUB_GND_CMD_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "Error Subscribing to GND CMD, MID=0x%08X, RC=0x%08X", LC_CMD_MID, (unsigned int)Status);
+            CFE_EVS_SendEvent(LC_SUB_GND_CMD_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error Subscribing to GND CMD, MID=0x%08X, RC=0x%08X",
+                              LC_CMD_MID,
+                              (unsigned int)Status);
         }
     }
 
@@ -310,8 +330,10 @@ int32 LC_SbInit(void)
         Status = CFE_SB_Subscribe(CFE_SB_ValueToMsgId(LC_SAMPLE_AP_MID), LC_OperData.CmdPipe);
         if (Status != CFE_SUCCESS)
         {
-            CFE_EVS_SendEvent(LC_SUB_SAMPLE_CMD_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "Error Subscribing to Sample CMD, MID=0x%08X, RC=0x%08X", LC_SAMPLE_AP_MID,
+            CFE_EVS_SendEvent(LC_SUB_SAMPLE_CMD_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error Subscribing to Sample CMD, MID=0x%08X, RC=0x%08X",
+                              LC_SAMPLE_AP_MID,
                               (unsigned int)Status);
         }
     }
@@ -325,20 +347,20 @@ int32 LC_SbInit(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_TableInit(void)
+CFE_Status_t LC_TableInit(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
 /*
 ** LC task use of Critical Data Store (CDS)
 **
 **    Global application data (LC_AppData)
-**    Watchpint results dump only table data
+**    Watchpoint results dump only table data
 **    Actionpoint results dump only table data
 **
 ** cFE Table Services use of CDS for LC task
 **
-**    Watchpint definition loadable table data
+**    Watchpoint definition loadable table data
 **    Actionpoint definition loadable table data
 **
 ** LC table initialization logic re CDS
@@ -377,35 +399,32 @@ int32 LC_TableInit(void)
     /*
     ** Create watchpoint and actionpoint result tables
     */
-    if ((Result = LC_CreateResultTables()) != CFE_SUCCESS)
-    {
-        return Result;
-    }
+    Result = LC_CreateResultTables();
 
     /*
     ** If CDS is enabled - create the 3 CDS areas managed by the LC task
     **  (continue with init, but disable CDS if unable to create all 3)
     */
-    if (LC_OperData.HaveActiveCDS)
+    if (Result == CFE_SUCCESS)
     {
-        if (LC_CreateTaskCDS() != CFE_SUCCESS)
+        if (LC_OperData.HaveActiveCDS)
         {
-            LC_OperData.HaveActiveCDS = false;
+            Result = LC_CreateTaskCDS();
+            if (Result != CFE_SUCCESS)
+            {
+                LC_OperData.HaveActiveCDS = false;
+            }
         }
-    }
-
-    /*
-    ** Create wp/ap definition tables - critical if CDS enabled
-    */
-    if ((Result = LC_CreateDefinitionTables()) != CFE_SUCCESS)
-    {
-        return Result;
+        /*
+         ** Create wp/ap definition tables - critical if CDS enabled
+         */
+        Result = LC_CreateDefinitionTables();
     }
 
     /*
     ** CDS still active only if we created 3 CDS areas and 2 critical tables
     */
-    if (LC_OperData.HaveActiveCDS)
+    if ((Result == CFE_SUCCESS) && (LC_OperData.HaveActiveCDS))
     {
         LC_OperData.TableResults |= LC_CDS_CREATED;
     }
@@ -414,77 +433,92 @@ int32 LC_TableInit(void)
     ** If any CDS area or critical table is not restored - initialize everything.
     **  (might be due to reset type, CDS disabled or corrupt, table restore error)
     */
-    if (((LC_OperData.TableResults & LC_WRT_CDS_RESTORED) == LC_WRT_CDS_RESTORED) &&
-        ((LC_OperData.TableResults & LC_ART_CDS_RESTORED) == LC_ART_CDS_RESTORED) &&
-        ((LC_OperData.TableResults & LC_APP_CDS_RESTORED) == LC_APP_CDS_RESTORED) &&
-        ((LC_OperData.TableResults & LC_WDT_TBL_RESTORED) == LC_WDT_TBL_RESTORED) &&
-        ((LC_OperData.TableResults & LC_ADT_TBL_RESTORED) == LC_ADT_TBL_RESTORED))
+    if (Result == CFE_SUCCESS)
     {
-        LC_OperData.TableResults |= LC_CDS_RESTORED;
-
-        /*
-        ** Get a pointer to the watchpoint definition table data...
-        */
-        Result = CFE_TBL_GetAddress((void *)&LC_OperData.WDTPtr, LC_OperData.WDTHandle);
-
-        if ((Result != CFE_SUCCESS) && (Result != CFE_TBL_INFO_UPDATED))
+        if (((LC_OperData.TableResults & LC_WRT_CDS_RESTORED) == LC_WRT_CDS_RESTORED)
+            && ((LC_OperData.TableResults & LC_ART_CDS_RESTORED) == LC_ART_CDS_RESTORED)
+            && ((LC_OperData.TableResults & LC_APP_CDS_RESTORED) == LC_APP_CDS_RESTORED)
+            && ((LC_OperData.TableResults & LC_WDT_TBL_RESTORED) == LC_WDT_TBL_RESTORED)
+            && ((LC_OperData.TableResults & LC_ADT_TBL_RESTORED) == LC_ADT_TBL_RESTORED))
         {
-            CFE_EVS_SendEvent(LC_WDT_GETADDR_ERR_EID, CFE_EVS_EventType_ERROR, "Error getting WDT address, RC=0x%08X",
-                              (unsigned int)Result);
-            return Result;
+            LC_OperData.TableResults |= LC_CDS_RESTORED;
+
+            /*
+            ** Get a pointer to the watchpoint definition table data...
+            */
+            Result = CFE_TBL_GetAddress((void *)&LC_OperData.WDTPtr, LC_OperData.WDTHandle);
+
+            if ((Result != CFE_SUCCESS) && (Result != CFE_TBL_INFO_UPDATED))
+            {
+                CFE_EVS_SendEvent(LC_WDT_GETADDR_ERR_EID,
+                                  CFE_EVS_EventType_ERROR,
+                                  "Error getting WDT address, RC=0x%08X",
+                                  (unsigned int)Result);
+            }
+
+            /*
+            ** Get a pointer to the actionpoint definition table data
+            */
+            if ((Result == CFE_SUCCESS) || (Result == CFE_TBL_INFO_UPDATED))
+            {
+                Result = CFE_TBL_GetAddress((void *)&LC_OperData.ADTPtr, LC_OperData.ADTHandle);
+
+                if ((Result != CFE_SUCCESS) && (Result != CFE_TBL_INFO_UPDATED))
+                {
+                    CFE_EVS_SendEvent(LC_ADT_GETADDR_ERR_EID,
+                                      CFE_EVS_EventType_ERROR,
+                                      "Error getting ADT address, RC=0x%08X",
+                                      (unsigned int)Result);
+                }
+            }
+        }
+        else
+        {
+            Result = LC_LoadDefaultTables();
         }
 
-        /*
-        ** Get a pointer to the actionpoint definition table data
-        */
-        Result = CFE_TBL_GetAddress((void *)&LC_OperData.ADTPtr, LC_OperData.ADTHandle);
-
-        if ((Result != CFE_SUCCESS) && (Result != CFE_TBL_INFO_UPDATED))
+        if (Result == CFE_TBL_INFO_UPDATED)
         {
-            CFE_EVS_SendEvent(LC_ADT_GETADDR_ERR_EID, CFE_EVS_EventType_ERROR, "Error getting ADT address, RC=0x%08X",
-                              (unsigned int)Result);
-            return Result;
-        }
-    }
-    else
-    {
-        Result = LC_LoadDefaultTables();
-        if ((Result != CFE_SUCCESS) && (Result != CFE_TBL_INFO_UPDATED))
-        {
-            return Result;
+            Result = CFE_SUCCESS;
         }
     }
 
     /*
     ** Create watchpoint hash tables -- also subscribes to watchpoint packets
     */
-    LC_CreateHashTable();
-
-    /*
-    ** Display results of CDS initialization (if enabled at startup)
-    */
-    if ((LC_OperData.TableResults & LC_CDS_ENABLED) == LC_CDS_ENABLED)
+    if (Result == CFE_SUCCESS)
     {
-        if ((LC_OperData.TableResults & LC_CDS_RESTORED) == LC_CDS_RESTORED)
+        LC_CreateHashTable();
+
+        /*
+        ** Display results of CDS initialization (if enabled at startup)
+        */
+        if ((LC_OperData.TableResults & LC_CDS_ENABLED) == LC_CDS_ENABLED)
         {
-            CFE_EVS_SendEvent(LC_CDS_RESTORED_INF_EID, CFE_EVS_EventType_INFORMATION,
-                              "Previous state restored from Critical Data Store");
+            if ((LC_OperData.TableResults & LC_CDS_RESTORED) == LC_CDS_RESTORED)
+            {
+                CFE_EVS_SendEvent(LC_CDS_RESTORED_INF_EID,
+                                  CFE_EVS_EventType_INFORMATION,
+                                  "Previous state restored from Critical Data Store");
+            }
+            else if ((LC_OperData.TableResults & LC_CDS_UPDATED) == LC_CDS_UPDATED)
+            {
+                CFE_EVS_SendEvent(LC_CDS_UPDATED_INF_EID,
+                                  CFE_EVS_EventType_INFORMATION,
+                                  "Default state loaded and written to CDS, activity mask = 0x%08X",
+                                  (unsigned int)LC_OperData.TableResults);
+            }
         }
-        else if ((LC_OperData.TableResults & LC_CDS_UPDATED) == LC_CDS_UPDATED)
+        else
         {
-            CFE_EVS_SendEvent(LC_CDS_UPDATED_INF_EID, CFE_EVS_EventType_INFORMATION,
-                              "Default state loaded and written to CDS, activity mask = 0x%08X",
+            CFE_EVS_SendEvent(LC_CDS_DISABLED_INF_EID,
+                              CFE_EVS_EventType_INFORMATION,
+                              "LC use of Critical Data Store disabled, activity mask = 0x%08X",
                               (unsigned int)LC_OperData.TableResults);
         }
     }
-    else
-    {
-        CFE_EVS_SendEvent(LC_CDS_DISABLED_INF_EID, CFE_EVS_EventType_INFORMATION,
-                          "LC use of Critical Data Store disabled, activity mask = 0x%08X",
-                          (unsigned int)LC_OperData.TableResults);
-    }
 
-    return CFE_SUCCESS;
+    return Result;
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
@@ -493,11 +527,11 @@ int32 LC_TableInit(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_CreateResultTables(void)
+CFE_Status_t LC_CreateResultTables(void)
 {
-    int32  Result;
-    uint32 DataSize;
-    uint32 OptionFlags;
+    CFE_Status_t Result;
+    uint32       DataSize;
+    uint32       OptionFlags;
 
     /*
     ** Set "dump only" table option flags
@@ -512,17 +546,20 @@ int32 LC_CreateResultTables(void)
     Result   = CFE_TBL_Register(&LC_OperData.WRTHandle, LC_WRT_TABLENAME, DataSize, OptionFlags, NULL);
     if (Result != CFE_SUCCESS)
     {
-        CFE_EVS_SendEvent(LC_WRT_REGISTER_ERR_EID, CFE_EVS_EventType_ERROR, "Error registering WRT, RC=0x%08X",
+        CFE_EVS_SendEvent(LC_WRT_REGISTER_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "Error registering WRT, RC=0x%08X",
                           (unsigned int)Result);
     }
-
-    if (Result == CFE_SUCCESS)
+    else
     {
         Result = CFE_TBL_GetAddress((void *)&LC_OperData.WRTPtr, LC_OperData.WRTHandle);
 
         if (Result != CFE_SUCCESS)
         {
-            CFE_EVS_SendEvent(LC_WRT_GETADDR_ERR_EID, CFE_EVS_EventType_ERROR, "Error getting WRT address, RC=0x%08X",
+            CFE_EVS_SendEvent(LC_WRT_GETADDR_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error getting WRT address, RC=0x%08X",
                               (unsigned int)Result);
         }
     }
@@ -539,7 +576,9 @@ int32 LC_CreateResultTables(void)
         Result   = CFE_TBL_Register(&LC_OperData.ARTHandle, LC_ART_TABLENAME, DataSize, OptionFlags, NULL);
         if (Result != CFE_SUCCESS)
         {
-            CFE_EVS_SendEvent(LC_ART_REGISTER_ERR_EID, CFE_EVS_EventType_ERROR, "Error registering ART, RC=0x%08X",
+            CFE_EVS_SendEvent(LC_ART_REGISTER_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error registering ART, RC=0x%08X",
                               (unsigned int)Result);
         }
     }
@@ -550,7 +589,9 @@ int32 LC_CreateResultTables(void)
 
         if (Result != CFE_SUCCESS)
         {
-            CFE_EVS_SendEvent(LC_ART_GETADDR_ERR_EID, CFE_EVS_EventType_ERROR, "Error getting ART address, RC=0x%08X",
+            CFE_EVS_SendEvent(LC_ART_GETADDR_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error getting ART address, RC=0x%08X",
                               (unsigned int)Result);
         }
     }
@@ -569,11 +610,11 @@ int32 LC_CreateResultTables(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_CreateDefinitionTables(void)
+CFE_Status_t LC_CreateDefinitionTables(void)
 {
-    int32  Result;
-    uint32 DataSize;
-    uint32 OptionFlags = CFE_TBL_OPT_DEFAULT;
+    CFE_Status_t Result;
+    uint32       DataSize;
+    uint32       OptionFlags = CFE_TBL_OPT_DEFAULT;
 
     /*
     ** If CDS is still enabled, try to register the 2 definition tables as critical
@@ -595,7 +636,8 @@ int32 LC_CreateDefinitionTables(void)
         LC_OperData.HaveActiveCDS = false;
         OptionFlags               = CFE_TBL_OPT_DEFAULT;
 
-        CFE_EVS_SendEvent(LC_WDT_REGISTER_CRIT_ERR_EID, CFE_EVS_EventType_ERROR,
+        CFE_EVS_SendEvent(LC_WDT_REGISTER_CRIT_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
                           "Error registering WDT as critical table, retrying with default options, RC=0x%08X",
                           (unsigned int)Result);
 
@@ -609,7 +651,7 @@ int32 LC_CreateDefinitionTables(void)
     {
         LC_OperData.TableResults |= LC_WDT_CRITICAL_TBL;
         LC_OperData.TableResults |= LC_WDT_TBL_RESTORED;
-        Result = CFE_SUCCESS;
+        Result                    = CFE_SUCCESS;
     }
     else if (Result == CFE_SUCCESS)
     {
@@ -628,7 +670,9 @@ int32 LC_CreateDefinitionTables(void)
         ** Task initialization fails without this table
         **
         */
-        CFE_EVS_SendEvent(LC_WDT_REGISTER_ERR_EID, CFE_EVS_EventType_ERROR, "Error registering WDT, RC=0x%08X",
+        CFE_EVS_SendEvent(LC_WDT_REGISTER_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "Error registering WDT, RC=0x%08X",
                           (unsigned int)Result);
     }
 
@@ -645,7 +689,8 @@ int32 LC_CreateDefinitionTables(void)
             LC_OperData.HaveActiveCDS = false;
             OptionFlags               = CFE_TBL_OPT_DEFAULT;
 
-            CFE_EVS_SendEvent(LC_ADT_REGISTER_CRIT_ERR_EID, CFE_EVS_EventType_ERROR,
+            CFE_EVS_SendEvent(LC_ADT_REGISTER_CRIT_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
                               "Error registering ADT as critical table, retrying with default options, RC=0x%08X",
                               (unsigned int)Result);
 
@@ -659,7 +704,7 @@ int32 LC_CreateDefinitionTables(void)
         {
             LC_OperData.TableResults |= LC_ADT_CRITICAL_TBL;
             LC_OperData.TableResults |= LC_ADT_TBL_RESTORED;
-            Result = CFE_SUCCESS;
+            Result                    = CFE_SUCCESS;
         }
         else if (Result == CFE_SUCCESS)
         {
@@ -677,7 +722,9 @@ int32 LC_CreateDefinitionTables(void)
             /*
             ** Task initialization fails without this table
             */
-            CFE_EVS_SendEvent(LC_ADT_REGISTER_ERR_EID, CFE_EVS_EventType_ERROR, "Error registering ADT, RC=0x%08X",
+            CFE_EVS_SendEvent(LC_ADT_REGISTER_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error registering ADT, RC=0x%08X",
                               (unsigned int)Result);
         }
     }
@@ -687,8 +734,8 @@ int32 LC_CreateDefinitionTables(void)
         /*
         ** In case we created a critical WDT and then created a non-critical ADT
         */
-        if (((LC_OperData.TableResults & LC_WDT_CRITICAL_TBL) == LC_WDT_CRITICAL_TBL) &&
-            ((LC_OperData.TableResults & LC_ADT_NOT_CRITICAL) == LC_ADT_NOT_CRITICAL))
+        if (((LC_OperData.TableResults & LC_WDT_CRITICAL_TBL) == LC_WDT_CRITICAL_TBL)
+            && ((LC_OperData.TableResults & LC_ADT_NOT_CRITICAL) == LC_ADT_NOT_CRITICAL))
         {
             /*
             ** Un-register the critical watchpoint Definition Table (WDT)
@@ -710,8 +757,10 @@ int32 LC_CreateDefinitionTables(void)
                 /*
                 ** Task initialization fails without this table
                 */
-                CFE_EVS_SendEvent(LC_WDT_REREGISTER_ERR_EID, CFE_EVS_EventType_ERROR,
-                                  "Error re-registering WDT, RC=0x%08X", (unsigned int)Result);
+                CFE_EVS_SendEvent(LC_WDT_REREGISTER_ERR_EID,
+                                  CFE_EVS_EventType_ERROR,
+                                  "Error re-registering WDT, RC=0x%08X",
+                                  (unsigned int)Result);
             }
         }
     }
@@ -725,10 +774,10 @@ int32 LC_CreateDefinitionTables(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_CreateTaskCDS(void)
+CFE_Status_t LC_CreateTaskCDS(void)
 {
-    int32  Result;
-    uint32 DataSize;
+    CFE_Status_t Result;
+    uint32       DataSize;
 
     /*
     ** Create CDS and try to restore Watchpoint Results Table (WRT) data
@@ -759,8 +808,10 @@ int32 LC_CreateTaskCDS(void)
     }
     else
     {
-        CFE_EVS_SendEvent(LC_WRT_CDS_REGISTER_ERR_EID, CFE_EVS_EventType_ERROR,
-                          "Error registering WRT CDS Area, RC=0x%08X", (unsigned int)Result);
+        CFE_EVS_SendEvent(LC_WRT_CDS_REGISTER_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "Error registering WRT CDS Area, RC=0x%08X",
+                          (unsigned int)Result);
         return Result;
     }
 
@@ -793,8 +844,10 @@ int32 LC_CreateTaskCDS(void)
     }
     else
     {
-        CFE_EVS_SendEvent(LC_ART_CDS_REGISTER_ERR_EID, CFE_EVS_EventType_ERROR,
-                          "Error registering ART CDS Area, RC=0x%08X", (unsigned int)Result);
+        CFE_EVS_SendEvent(LC_ART_CDS_REGISTER_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "Error registering ART CDS Area, RC=0x%08X",
+                          (unsigned int)Result);
         return Result;
     }
 
@@ -838,8 +891,10 @@ int32 LC_CreateTaskCDS(void)
     }
     else
     {
-        CFE_EVS_SendEvent(LC_APP_CDS_REGISTER_ERR_EID, CFE_EVS_EventType_ERROR,
-                          "Error registering application data CDS Area, RC=0x%08X", (unsigned int)Result);
+        CFE_EVS_SendEvent(LC_APP_CDS_REGISTER_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "Error registering application data CDS Area, RC=0x%08X",
+                          (unsigned int)Result);
         return Result;
     }
 
@@ -852,9 +907,9 @@ int32 LC_CreateTaskCDS(void)
 /*                                                                 */
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int32 LC_LoadDefaultTables(void)
+CFE_Status_t LC_LoadDefaultTables(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /*
     ** Load default watchpoint definition table (WDT)
@@ -870,8 +925,11 @@ int32 LC_LoadDefaultTables(void)
         /*
         ** Task initialization fails without this table
         */
-        CFE_EVS_SendEvent(LC_WDT_LOAD_ERR_EID, CFE_EVS_EventType_ERROR, "Error (RC=0x%08X) Loading WDT with '%s'",
-                          (unsigned int)Result, LC_WDT_FILENAME);
+        CFE_EVS_SendEvent(LC_WDT_LOAD_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "Error (RC=0x%08X) Loading WDT with '%s'",
+                          (unsigned int)Result,
+                          LC_WDT_FILENAME);
     }
 
     if (Result == CFE_SUCCESS)
@@ -883,7 +941,9 @@ int32 LC_LoadDefaultTables(void)
 
         if ((Result != CFE_SUCCESS) && (Result != CFE_TBL_INFO_UPDATED))
         {
-            CFE_EVS_SendEvent(LC_WDT_GETADDR_ERR_EID, CFE_EVS_EventType_ERROR, "Error getting WDT address, RC=0x%08X",
+            CFE_EVS_SendEvent(LC_WDT_GETADDR_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error getting WDT address, RC=0x%08X",
                               (unsigned int)Result);
         }
     }
@@ -904,8 +964,11 @@ int32 LC_LoadDefaultTables(void)
             /*
             ** Task initialization fails without this table
             */
-            CFE_EVS_SendEvent(LC_ADT_LOAD_ERR_EID, CFE_EVS_EventType_ERROR, "Error (RC=0x%08X) Loading ADT with '%s'",
-                              (unsigned int)Result, LC_ADT_FILENAME);
+            CFE_EVS_SendEvent(LC_ADT_LOAD_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error (RC=0x%08X) Loading ADT with '%s'",
+                              (unsigned int)Result,
+                              LC_ADT_FILENAME);
         }
     }
 
@@ -918,7 +981,9 @@ int32 LC_LoadDefaultTables(void)
 
         if ((Result != CFE_SUCCESS) && (Result != CFE_TBL_INFO_UPDATED))
         {
-            CFE_EVS_SendEvent(LC_ADT_GETADDR_ERR_EID, CFE_EVS_EventType_ERROR, "Error getting ADT address, RC=0x%08X",
+            CFE_EVS_SendEvent(LC_ADT_GETADDR_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "Error getting ADT address, RC=0x%08X",
                               (unsigned int)Result);
         }
     }
@@ -942,8 +1007,8 @@ int32 LC_LoadDefaultTables(void)
         /*
         ** Set LC operational state to configured startup value
         */
-        LC_AppData.CurrentLCState = LC_STATE_POWER_ON_RESET;
-        LC_OperData.TableResults |= LC_APP_DEFAULT_DATA;
+        LC_AppData.CurrentLCState  = LC_STATE_POWER_ON_RESET;
+        LC_OperData.TableResults  |= LC_APP_DEFAULT_DATA;
 
         /*
         ** If CDS is enabled - try to update the 3 CDS areas managed by the LC task

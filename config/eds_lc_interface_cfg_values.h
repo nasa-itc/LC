@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -19,29 +18,22 @@
 
 /**
  * @file
- *   CFS Limit Checker (LC) Application Message IDs
- */
-#ifndef LC_MSGIDS_H
-#define LC_MSGIDS_H
-
-/**
- * \defgroup cfslccmdmid CFS Limit Checker Command Message IDs
- * \{
- */
-
-#define LC_CMD_MID       0x18A4 /**< \brief Msg ID for cmds to LC                */
-#define LC_SEND_HK_MID   0x18A5 /**< \brief Msg ID to request LC housekeeping    */
-#define LC_SAMPLE_AP_MID 0x18A6 /**< \brief Msg ID to request actionpoint sample */
-
-/**\}*/
-
-/**
- * \defgroup cfslctlmmid CFS Limit Checker Telemetry Message IDs
- * \{
+ *   CFS Limit Checker (LC) Application Public Definitions
+ *
+ * This provides default values for configurable items that affect
+ * the interface(s) of this module.  This includes the CMD/TLM message
+ * interface, tables definitions, and/or the public API, if applicable.
+ *
+ * @note This file may be overridden/superceded by mission-provided definitions
+ * either by overriding this header or by generating definitions from a command/data
+ * dictionary tool.
  */
 
-#define LC_HK_TLM_MID 0x08A7 /**< \brief LC Housekeeping Telemetry */
+#ifndef EDS_LC_INTERFACE_CFG_VALUES_H
+#define EDS_LC_INTERFACE_CFG_VALUES_H
 
-/**\}*/
+#include "lc_eds_designparameters.h"
+
+#define LC_INTERFACE_CFGVAL(x) EdsParam_LC_##x
 
 #endif

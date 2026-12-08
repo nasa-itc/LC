@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -19,33 +18,11 @@
 
 /**
  * @file
- *   Specification for the CFS Limit Checker (LC) routines that
- *   handle watchpoint processing
- */
-
-/**
- * @file
  *
  * Auto-Generated stub implementations for functions defined in lc_watch header
  */
 
 #include "lc_watch.h"
-#include "lc_app.h"
-#include "lc_msg.h"
-#include "lc_msgdefs.h"
-#include "lc_msgids.h"
-#include "lc_events.h"
-#include "lc_version.h"
-#include "lc_test_utils.h"
-
-/* UT includes */
-#include "uttest.h"
-#include "utassert.h"
-#include "utstubs.h"
-
-#include <unistd.h>
-#include <stdlib.h>
-
 #include "utgenstub.h"
 
 /*
@@ -97,8 +74,8 @@ uint8 LC_FloatCompare(uint16 WatchIndex, LC_MultiType_t *WPMultiType, LC_MultiTy
     UT_GenStub_SetupReturnBuffer(LC_FloatCompare, uint8);
 
     UT_GenStub_AddParam(LC_FloatCompare, uint16, WatchIndex);
-    UT_GenStub_AddParam(LC_FloatCompare, LC_MultiType_t, WPMultiType);
-    UT_GenStub_AddParam(LC_FloatCompare, LC_MultiType_t, CompareMultiType);
+    UT_GenStub_AddParam(LC_FloatCompare, LC_MultiType_t *, WPMultiType);
+    UT_GenStub_AddParam(LC_FloatCompare, LC_MultiType_t *, CompareMultiType);
 
     UT_GenStub_Execute(LC_FloatCompare, Basic, NULL);
 
@@ -186,38 +163,6 @@ uint8 LC_SignedCompare(uint16 WatchIndex, int32 WPValue, int32 CompareValue)
     UT_GenStub_Execute(LC_SignedCompare, Basic, NULL);
 
     return UT_GenStub_GetReturnValue(LC_SignedCompare, uint8);
-}
-
-/*
- * ----------------------------------------------------
- * Generated stub function for LC_Uint32IsInfinite()
- * ----------------------------------------------------
- */
-bool LC_Uint32IsInfinite(uint32 Data)
-{
-    UT_GenStub_SetupReturnBuffer(LC_Uint32IsInfinite, bool);
-
-    UT_GenStub_AddParam(LC_Uint32IsInfinite, uint32, Data);
-
-    UT_GenStub_Execute(LC_Uint32IsInfinite, Basic, NULL);
-
-    return UT_GenStub_GetReturnValue(LC_Uint32IsInfinite, bool);
-}
-
-/*
- * ----------------------------------------------------
- * Generated stub function for LC_Uint32IsNAN()
- * ----------------------------------------------------
- */
-bool LC_Uint32IsNAN(uint32 Data)
-{
-    UT_GenStub_SetupReturnBuffer(LC_Uint32IsNAN, bool);
-
-    UT_GenStub_AddParam(LC_Uint32IsNAN, uint32, Data);
-
-    UT_GenStub_Execute(LC_Uint32IsNAN, Basic, NULL);
-
-    return UT_GenStub_GetReturnValue(LC_Uint32IsNAN, bool);
 }
 
 /*

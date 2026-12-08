@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -19,10 +18,10 @@
 
 /**
  * @file
- *   Specification for the CFS Limit Checker (LC) event identifers.
+ *   Specification for the CFS Limit Checker (LC) event identifiers.
  */
-#ifndef LC_EVENTS_H
-#define LC_EVENTS_H
+#ifndef LC_EVENTIDS_H
+#define LC_EVENTIDS_H
 
 /**
  * \defgroup cfslcevents CFS Limit Checker Event IDs
@@ -179,7 +178,7 @@
  *  \par Cause:
  *
  *  This event message is issued when the CDS area for the
- *  watchpoint restuls table (WRT) data could not be registered.
+ *  watchpoint results table (WRT) data could not be registered.
  */
 #define LC_WRT_CDS_REGISTER_ERR_EID 12
 
@@ -191,7 +190,7 @@
  *  \par Cause:
  *
  *  This event message is issued when the CDS area for the
- *  actionpont restuls table (ART) data could not be registered.
+ *  actionpont results table (ART) data could not be registered.
  */
 #define LC_ART_CDS_REGISTER_ERR_EID 13
 
@@ -208,7 +207,7 @@
 #define LC_APP_CDS_REGISTER_ERR_EID 14
 
 /**
- * \brief LC Watchpoint Defintion Table Load From File Failed Event ID
+ * \brief LC Watchpoint Definition Table Load From File Failed Event ID
  *
  *  \par Type: ERROR
  *
@@ -394,14 +393,14 @@
 /**
  * \brief LC Reset Counters Command Event ID
  *
- *  \par Type: DEBUG
+ *  \par Type: INFORMATION
  *
  *  \par Cause:
  *
  *  This event message is issued when a reset counters command has
  *  been received.
  */
-#define LC_RESET_DBG_EID 27
+#define LC_RESET_INF_EID 27
 
 /**
  * \brief LC Set Limit Checker State Command Event ID
@@ -448,7 +447,7 @@
  *
  *  This event message is issued when the #LC_SET_AP_STATE_CC command
  *  has been received and the current actionpoint state is either
- *  #LC_ACTION_NOT_USED or #LC_APSTATE_PERMOFF which can only be changed
+ *  #LC_APSTATE_NOT_USED or #LC_APSTATE_PERMOFF which can only be changed
  *  with a table load.
  */
 #define LC_APSTATE_CURR_ERR_EID 31
@@ -484,7 +483,7 @@
  *
  *  \par Cause:
  *
- *  This event message is issued when the #LC_SET_AP_PERMOFF_CC command
+ *  This event message is issued when the #LC_SET_AP_PERM_OFF_CC command
  *  has been received with an invalid actionpoint number specified
  */
 #define LC_APOFF_APNUM_ERR_EID 34
@@ -496,7 +495,7 @@
  *
  *  \par Cause:
  *
- *  This event message is issued when the #LC_SET_AP_PERMOFF_CC command
+ *  This event message is issued when the #LC_SET_AP_PERM_OFF_CC command
  *  has been received and the current actionpoint state is not
  *  #LC_APSTATE_DISABLED
  */
@@ -509,7 +508,7 @@
  *
  *  \par Cause:
  *
- *  This event message is issued when the #LC_SET_AP_PERMOFF_CC command
+ *  This event message is issued when the #LC_SET_AP_PERM_OFF_CC command
  *  has been successfully executed
  */
 #define LC_APOFF_INF_EID 36
@@ -539,7 +538,7 @@
 #define LC_APSTATS_INF_EID 38
 
 /**
- * \brief LC Reset Watchpoint Stats Watchpoint Number Invalid Evnt ID
+ * \brief LC Reset Watchpoint Stats Watchpoint Number Invalid Event ID
  *
  *  \par Type: ERROR
  *
@@ -581,7 +580,7 @@
  *
  *  \par Cause:
  *
- *  This event message is issued when a actionpoint sample request is received
+ *  This event message is issued when an actionpoint sample request is received
  *  with a message length that doesn't match the expected value.
  */
 #define LC_APSAMPLE_LEN_ERR_EID 42
@@ -596,7 +595,7 @@
  *  This event message is issued when a ground command message is received
  *  with a message length that doesn't match the expected value.
  */
-#define LC_LEN_ERR_EID 43
+#define LC_CMD_LEN_ERR_EID 43
 
 /**
  * \brief LC Watchpoint Message Unsubscribe Failed Event ID
@@ -686,7 +685,7 @@
 #define LC_WP_DATATYPE_ERR_EID 50
 
 /**
- * \brief LC Watchpoint Operatior ID Invalid Event ID
+ * \brief LC Watchpoint Operator ID Invalid Event ID
  *
  *  \par Type: ERROR
  *
@@ -724,7 +723,7 @@
 #define LC_WP_OFFSET_ERR_EID 53
 
 /**
- * \brief LC Watchpoint Defintion Table Validation Floating Point Check Failed Event ID
+ * \brief LC Watchpoint Definition Table Validation Floating Point Check Failed Event ID
  *
  *  \par Type: ERROR
  *
@@ -752,7 +751,7 @@
 #define LC_WDTVAL_ERR_EID 55
 
 /**
- * \brief LC Watchpoint Defintion Table Validation Results Event ID
+ * \brief LC Watchpoint Definition Table Validation Results Event ID
  *
  *  \par Type: INFORMATION
  *
@@ -772,7 +771,7 @@
  *
  *  This event message is issued when the #LC_SAMPLE_AP_MID message
  *  has been received and the current state for the specified
- *  actionpoint state is either #LC_ACTION_NOT_USED or #LC_APSTATE_PERMOFF.
+ *  actionpoint state is either #LC_APSTATE_NOT_USED or #LC_APSTATE_PERMOFF.
  */
 #define LC_APSAMPLE_CURR_ERR_EID 57
 
@@ -856,7 +855,7 @@
  *  \par Cause:
  *
  *  This event message is issued on the first error when a table validation
- *  fails for a actionpoint definition table (ADT) load and the error is
+ *  fails for an actionpoint definition table (ADT) load and the error is
  *  a failed RPN equation check.
  */
 #define LC_ADTVAL_RPNERR_EID 64
@@ -875,7 +874,7 @@
 #define LC_ADTVAL_ERR_EID 65
 
 /**
- * \brief LC Actionpoint Defintion Table Validation Result Event ID
+ * \brief LC Actionpoint Definition Table Validation Result Event ID
  *
  *  \par Type: INFORMATION
  *

@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -36,11 +35,11 @@
 ** Includes
 *************************************************************************/
 #include "cfe_tbl_filedef.h"
+#include "cfe_evs_extern_typedefs.h"
 #include "lc_platform_cfg.h"
 #include "lc_msgdefs.h"
-#include "lc_extern_typedefs.h"
-#include "lc_tbldefs.h"
-#include "lc_events.h"
+#include "lc_tbl.h"
+#include "lc_eventids.h"
 
 /*************************************************************************
 ** Examples
@@ -169,16 +168,18 @@
 /*
 ** Table file header
 */
-static CFE_TBL_FileDef_t CFE_TBL_FileDef
-    __attribute__((__used__)) = {"LC_DefaultADT", LC_APP_NAME "." LC_ADT_TABLENAME, "LC actionpoint definition table",
-                                 "lc_def_adt.tbl", (sizeof(LC_ADTEntry_t) * LC_MAX_ACTIONPOINTS)};
+CFE_TBL_FileDef_t CFE_TBL_FileDef = { "LC_ADT",
+                                      LC_APP_NAME "." LC_ADT_TABLENAME,
+                                      "LC actionpoint definition table",
+                                      "lc_def_adt.tbl",
+                                      (sizeof(LC_ADTEntry_t) * LC_MAX_ACTIONPOINTS) };
 
 /*
 ** Default actionpoint definition table (ADT) data
 */
-LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
+LC_ADTEntry_t LC_ADT[LC_MAX_ACTIONPOINTS] = {
     /* #0 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -192,7 +193,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #1 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -206,7 +207,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #2 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -220,7 +221,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #3 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -234,7 +235,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #4 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -248,7 +249,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #5 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -262,7 +263,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #6 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -276,7 +277,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #7 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -290,7 +291,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #8 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -304,7 +305,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #9 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -318,7 +319,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #10 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -332,7 +333,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #11 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -346,7 +347,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #12 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -360,7 +361,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #13 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -374,7 +375,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #14 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -388,7 +389,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #15 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -402,7 +403,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #16 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -416,7 +417,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #17 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -430,7 +431,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #18 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -444,7 +445,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #19 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -458,7 +459,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #20 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -472,7 +473,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #21 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -486,7 +487,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #22 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -500,7 +501,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #23 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -514,7 +515,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #24 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -528,7 +529,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #25 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -542,7 +543,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #26 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -556,7 +557,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #27 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -570,7 +571,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #28 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -584,7 +585,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #29 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -598,7 +599,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #30 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -612,7 +613,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #31 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -626,7 +627,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #32 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -640,7 +641,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #33 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -654,7 +655,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #34 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -668,7 +669,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #35 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -682,7 +683,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #36 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -696,7 +697,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #37 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -710,7 +711,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #38 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -724,7 +725,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #39 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -738,7 +739,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #40 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -752,7 +753,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #41 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -766,7 +767,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #42 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -780,7 +781,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #43 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -794,7 +795,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #44 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -808,7 +809,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #45 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -822,7 +823,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #46 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -836,7 +837,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #47 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -850,7 +851,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #48 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -864,7 +865,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #49 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -878,7 +879,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #50 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -892,7 +893,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #51 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -906,7 +907,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #52 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -920,7 +921,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #53 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -934,7 +935,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #54 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -948,7 +949,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #55 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -962,7 +963,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #56 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -976,7 +977,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #57 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -990,7 +991,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #58 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1004,7 +1005,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #59 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1018,7 +1019,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #60 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1032,7 +1033,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #61 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1046,7 +1047,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #62 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1060,7 +1061,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #63 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1074,7 +1075,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #64 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1088,7 +1089,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #65 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1102,7 +1103,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #66 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1116,7 +1117,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #67 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1130,7 +1131,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #68 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1144,7 +1145,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #69 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1158,7 +1159,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #70 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1172,7 +1173,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #71 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1186,7 +1187,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #72 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1200,7 +1201,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #73 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1214,7 +1215,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #74 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1228,7 +1229,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #75 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1242,7 +1243,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #76 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1256,7 +1257,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #77 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1270,7 +1271,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #78 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1284,7 +1285,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #79 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1298,7 +1299,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #80 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1312,7 +1313,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #81 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1326,7 +1327,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #82 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1340,7 +1341,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #83 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1354,7 +1355,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #84 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1368,7 +1369,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #85 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1382,7 +1383,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #86 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1396,7 +1397,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #87 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1410,7 +1411,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #88 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1424,7 +1425,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #89 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1438,7 +1439,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #90 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1452,7 +1453,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #91 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1466,7 +1467,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #92 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1480,7 +1481,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #93 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1494,7 +1495,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #94 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1508,7 +1509,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #95 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1522,7 +1523,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #96 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1536,7 +1537,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #97 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1550,7 +1551,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #98 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1564,7 +1565,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #99 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1578,7 +1579,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #100 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1592,7 +1593,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #101 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1606,7 +1607,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #102 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1620,7 +1621,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #103 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1634,7 +1635,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #104 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1648,7 +1649,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #105 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1662,7 +1663,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #106 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1676,7 +1677,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #107 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1690,7 +1691,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #108 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1704,7 +1705,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #109 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1718,7 +1719,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #110 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1732,7 +1733,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #111 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1746,7 +1747,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #112 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1760,7 +1761,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #113 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1774,7 +1775,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #114 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1788,7 +1789,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #115 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1802,7 +1803,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #116 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1816,7 +1817,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #117 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1830,7 +1831,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #118 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1844,7 +1845,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #119 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1858,7 +1859,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #120 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1872,7 +1873,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #121 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1886,7 +1887,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #122 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1900,7 +1901,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #123 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1914,7 +1915,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #124 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1928,7 +1929,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #125 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1942,7 +1943,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #126 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1956,7 +1957,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #127 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1970,7 +1971,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #128 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1984,7 +1985,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #129 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -1998,7 +1999,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #130 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2012,7 +2013,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #131 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2026,7 +2027,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #132 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2040,7 +2041,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #133 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2054,7 +2055,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #134 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2068,7 +2069,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #135 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2082,7 +2083,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #136 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2096,7 +2097,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #137 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2110,7 +2111,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #138 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2124,7 +2125,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #139 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2138,7 +2139,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #140 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2152,7 +2153,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #141 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2166,7 +2167,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #142 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2180,7 +2181,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #143 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2194,7 +2195,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #144 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2208,7 +2209,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #145 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2222,7 +2223,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #146 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2236,7 +2237,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #147 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2250,7 +2251,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #148 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2264,7 +2265,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #149 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2278,7 +2279,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #150 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2292,7 +2293,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #151 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2306,7 +2307,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #152 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2320,7 +2321,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #153 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2334,7 +2335,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #154 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2348,7 +2349,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #155 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2362,7 +2363,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #156 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2376,7 +2377,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #157 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2390,7 +2391,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #158 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2404,7 +2405,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #159 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2418,7 +2419,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #160 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2432,7 +2433,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #161 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2446,7 +2447,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #162 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2460,7 +2461,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #163 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2474,7 +2475,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #164 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2488,7 +2489,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #165 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2502,7 +2503,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #166 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2516,7 +2517,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #167 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2530,7 +2531,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #168 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2544,7 +2545,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #169 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2558,7 +2559,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #170 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2572,7 +2573,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #171 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2586,7 +2587,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #172 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2600,7 +2601,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #173 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2614,7 +2615,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #174 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,
@@ -2628,7 +2629,7 @@ LC_ADTEntry_t LC_DefaultADT[LC_MAX_ACTIONPOINTS] = {
           0, LC_RPN_EQUAL}},
 
     /* #175 (unused) */
-    {.DefaultState      = LC_ACTION_NOT_USED,
+    {.DefaultState      = LC_APSTATE_NOT_USED,
      .MaxPassiveEvents  = 0,
      .MaxPassFailEvents = 0,
      .MaxFailPassEvents = 0,

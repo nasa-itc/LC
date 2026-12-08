@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -22,6 +21,12 @@
  *   Specification for the CFS Limit Checker (LC) command and telemetry
  *   message data types.
  *
+ * Provides default definitions for message structures
+ *
+ * @note This file may be overridden/superceded by mission-provided definitions
+ * either by overriding this header or by generating definitions from a command/data
+ * dictionary tool.
+ *
  * @note
  *   Constants and enumerated types related to these message structures
  *   are defined in lc_msgdefs.h. They are kept separate to allow easy
@@ -29,14 +34,15 @@
  *   declarations (see the main comment block in lc_msgdefs.h for more
  *   info).
  */
-#ifndef LC_MSG_H
-#define LC_MSG_H
+#ifndef DEFAULT_LC_MSGSTRUCT_H
+#define DEFAULT_LC_MSGSTRUCT_H
 
 /************************************************************************
  * Includes
  ************************************************************************/
-#include <cfe.h>
-#include <lc_msgdefs.h>
+#include "common_types.h"
+#include "lc_msgdefs.h"
+#include "cfe_msg_hdr.h"
 
 /************************************************************************
  * Type Definitions
@@ -48,15 +54,45 @@
  */
 
 /**
- *  \brief No Arguments Command
+ *  \brief Send HK Command
  *
- *  For command details see #LC_NOOP_CC, #LC_RESET_CC
- *  Also see #LC_SEND_HK_MID
+ *  For command details see #LC_SEND_HK_MID
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
-} LC_NoArgsCmd_t;
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
+} LC_SendHkCmd_t;
+
+/**
+ *  \brief No-op Command
+ *
+ *  For command details see #LC_NOOP_CC
+ */
+typedef struct
+{
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
+} LC_NoopCmd_t;
+
+/**
+ *  \brief Reset Counters Command
+ *
+ *  For command details see #LC_RESET_CC
+ */
+typedef struct
+{
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
+} LC_ResetCountersCmd_t;
+
+/**
+ *  \brief Set LC Application State Payload
+ *
+ *  For command details see #LC_SET_LC_STATE_CC
+ */
+typedef struct
+{
+    uint16 NewLCState; /**< \brief New LC application state    */
+    uint16 Padding;    /**< \brief Structure padding           */
+} LC_SetLCState_Payload_t;
 
 /**
  *  \brief Set LC Application State Command
@@ -65,11 +101,21 @@ typedef struct
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
 
-    uint16 NewLCState; /**< \brief New LC application state    */
-    uint16 Padding;    /**< \brief Structure padding           */
-} LC_SetLCState_t;
+    LC_SetLCState_Payload_t Payload;
+} LC_SetLCStateCmd_t;
+
+/**
+ *  \brief Set AP (Actionpoint) State Payload
+ *
+ *  For command details see #LC_SET_AP_STATE_CC
+ */
+typedef struct
+{
+    uint16 APNumber;   /**< \brief Which actionpoint(s) to change */
+    uint16 NewAPState; /**< \brief New actionpoint state          */
+} LC_SetAPState_Payload_t;
 
 /**
  *  \brief Set AP (Actionpoint) State Command
@@ -78,50 +124,93 @@ typedef struct
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
 
-    uint16 APNumber;   /**< \brief Which actionpoint(s) to change */
-    uint16 NewAPState; /**< \brief New actionpoint state          */
-} LC_SetAPState_t;
+    LC_SetAPState_Payload_t Payload;
+} LC_SetAPStateCmd_t;
 
 /**
- *  \brief Set AP (Actionpoint) Permanently Off
+ *  \brief Set AP (Actionpoint) Permanently Off Payload
  *
- *  For command details see #LC_SET_AP_PERMOFF_CC
+ *  For command details see #LC_SET_AP_PERM_OFF_CC
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
-
     uint16 APNumber; /**< \brief Which actionpoint to change */
     uint16 Padding;  /**< \brief Structure padding           */
-} LC_SetAPPermOff_t;
+} LC_SetAPPermOff_Payload_t;
 
 /**
- *  \brief Reset AP (Actionpoint) Statistics
+ *  \brief Set AP (Actionpoint) Permanently Off Command
+ *
+ *  For command details see #LC_SET_AP_PERM_OFF_CC
+ */
+typedef struct
+{
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
+
+    LC_SetAPPermOff_Payload_t Payload;
+} LC_SetAPPermOffCmd_t;
+
+/**
+ *  \brief Reset AP (Actionpoint) Statistics Payload
  *
  *  For command details see #LC_RESET_AP_STATS_CC
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
-
     uint16 APNumber; /**< \brief Which actionpoint(s) to change */
     uint16 Padding;  /**< \brief Structure padding              */
-} LC_ResetAPStats_t;
+} LC_ResetAPStats_Payload_t;
 
 /**
- *  \brief Reset WP (Watchpoint) Statistics
+ *  \brief Reset AP (Actionpoint) Statistics Command
+ *
+ *  For command details see #LC_RESET_AP_STATS_CC
+ */
+typedef struct
+{
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
+
+    LC_ResetAPStats_Payload_t Payload;
+} LC_ResetAPStatsCmd_t;
+
+/**
+ *  \brief Reset WP (Watchpoint) Statistics Payload
  *
  *  For command details see #LC_RESET_WP_STATS_CC
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
-
     uint16 WPNumber; /**< \brief Which watchpoint(s) to change */
     uint16 Padding;  /**< \brief Structure padding             */
-} LC_ResetWPStats_t;
+} LC_ResetWPStats_Payload_t;
+
+/**
+ *  \brief Reset WP (Watchpoint) Statistics Command
+ *
+ *  For command details see #LC_RESET_WP_STATS_CC
+ */
+typedef struct
+{
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
+
+    LC_ResetWPStats_Payload_t Payload;
+} LC_ResetWPStatsCmd_t;
+
+/**
+ *  \brief Sample AP (Actionpoint) Payload
+ *
+ *  See #LC_SAMPLE_AP_MID
+ */
+typedef struct
+{
+    uint16 StartIndex; /**< \brief Start actionpoint to sample */
+    uint16 EndIndex;   /**< \brief End actionpoint to sample */
+
+    uint16 UpdateAge; /**< \brief Update WP results age (T or F) */
+    uint16 Padding;   /**< \brief Structure padding              */
+} LC_SampleAP_Payload_t;
 
 /**
  *  \brief Sample AP (Actionpoint) Request
@@ -130,14 +219,19 @@ typedef struct
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
 
-    uint16 StartIndex; /**< \brief Start actionpoint to sample */
-    uint16 EndIndex;   /**< \brief End actionpoint to sample */
+    LC_SampleAP_Payload_t Payload;
+} LC_SampleAPCmd_t;
 
-    uint16 UpdateAge; /**< \brief Update WP results age (T or F) */
-    uint16 Padding;   /**< \brief Structure padding              */
-} LC_SampleAP_t;
+/**
+ * \brief Payload to Start a Stored Command RTS
+ */
+typedef struct
+{
+    uint16 RTSId;   /**< \brief RTS Id to start */
+    uint16 Padding; /**< \brief Padding */
+} LC_RTSRequest_Payload_t;
 
 /**
  * \brief Send Command to Start a Stored Command RTS
@@ -154,11 +248,10 @@ typedef struct
  */
 typedef struct
 {
-    CFE_MSG_CommandHeader_t CmdHeader; /**< \brief Command Header */
+    CFE_MSG_CommandHeader_t CommandHeader; /**< \brief Command Header */
 
-    uint16 RTSId; /**< \brief RTS Id to start */
-    uint16 Padding; /**< \brief Structure padding */
-} LC_RTSRequest_t;
+    LC_RTSRequest_Payload_t Payload;
+} LC_RTSRequestCmd_t;
 
 /**\}*/
 
@@ -168,12 +261,10 @@ typedef struct
  */
 
 /**
- *  \brief Housekeeping Packet Structure
+ *  \brief Housekeeping Payload Structure
  */
 typedef struct
 {
-    CFE_MSG_TelemetryHeader_t TlmHeader; /**< \brief Telemetry Header */
-
     uint8 CmdCount;       /**< \brief LC Application Command Counter */
     uint8 CmdErrCount;    /**< \brief LC Application Command Error Counter */
     uint8 CurrentLCState; /**< \brief Current LC application operating state */
@@ -196,6 +287,16 @@ typedef struct
     uint32 APSampleCount;     /**< \brief Total count of Actionpoints sampled */
     uint32 MonitoredMsgCount; /**< \brief Total count of messages monitored for watchpoints */
     uint32 RTSExecCount;      /**< \brief Total count of RTS sequences initiated */
+} LC_HkTlm_Payload_t;
+
+/**
+ *  \brief Housekeeping Telemetry Structure Structure
+ */
+typedef struct
+{
+    CFE_MSG_TelemetryHeader_t TelemetryHeader; /**< \brief Telemetry Header */
+
+    LC_HkTlm_Payload_t Payload;
 } LC_HkPacket_t;
 
 /**\}*/
