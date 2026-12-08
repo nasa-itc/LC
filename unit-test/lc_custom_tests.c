@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -27,11 +26,12 @@
  */
 
 #include "lc_custom.h"
+#include "lc_tbldefs.h"
 #include "lc_app.h"
 #include "lc_msg.h"
 #include "lc_msgdefs.h"
 #include "lc_msgids.h"
-#include "lc_events.h"
+#include "lc_eventids.h"
 #include "lc_version.h"
 #include "lc_test_utils.h"
 
@@ -107,8 +107,12 @@ void LC_CustomFunction_Test_WatchIndex1(void)
 void UtTest_Setup(void)
 {
     UtTest_Add(LC_ExecuteRTS_Test, LC_Test_Setup, LC_Test_TearDown, "LC_ExecuteRTS_Test");
-    UtTest_Add(LC_CustomFunction_Test_WatchIndex0, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CustomFunction_Test_WatchIndex0,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CustomFunction_Test_WatchIndex0");
-    UtTest_Add(LC_CustomFunction_Test_WatchIndex1, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CustomFunction_Test_WatchIndex1,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CustomFunction_Test_WatchIndex1");
 }

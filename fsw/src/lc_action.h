@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -29,6 +28,7 @@
  * Includes
  *************************************************************************/
 #include "cfe.h"
+#include "lc_tbl.h"
 
 /************************************************************************
  * Macro Definitions
@@ -163,7 +163,7 @@ uint8 LC_EvaluateRPN(uint16 APNumber);
  *                                  stack depth value if an error is detected
  *
  *  \return Actionpoint definition table reverse polish notation validation status
- *  \retval #LC_ADTVAL_NO_ERR  \copydoc LC_ADTVAL_NO_ERR
+ *  \retval #LC_ADTVAL_ERR_NONE  \copydoc LC_ADTVAL_ERR_NONE
  *  \retval #LC_ADTVAL_ERR_RPN \copydoc LC_ADTVAL_ERR_RPN
  *
  *  \sa #LC_ValidateADT

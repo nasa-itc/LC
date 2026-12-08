@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -62,15 +61,18 @@ extern CFE_ES_WriteToSysLog_context_t context_CFE_ES_WriteToSysLog;
 /* Command buffer typedef for any handler */
 typedef union
 {
-    CFE_SB_Buffer_t   Buf;
-    LC_NoArgsCmd_t    NoArgsCmd;
-    LC_SetLCState_t   SetLCStateCmd;
-    LC_SetAPState_t   SetAPStateCmd;
-    LC_SetAPPermOff_t SetAPPermOffCmd;
-    LC_ResetAPStats_t ResetAPStatsCmd;
-    LC_ResetWPStats_t ResetWPStatsCmd;
-    LC_SampleAP_t     SampleAPCmd;
-    LC_RTSRequest_t   RTSRequestCmd;
+    CFE_SB_Buffer_t Buf;
+
+    LC_SendHkCmd_t        SendHkCmd;
+    LC_NoopCmd_t          NoopCmd;
+    LC_ResetCountersCmd_t ResetCountersCmd;
+    LC_SetLCStateCmd_t    SetLCStateCmd;
+    LC_SetAPStateCmd_t    SetAPStateCmd;
+    LC_SetAPPermOffCmd_t  SetAPPermOffCmd;
+    LC_ResetAPStatsCmd_t  ResetAPStatsCmd;
+    LC_ResetWPStatsCmd_t  ResetWPStatsCmd;
+    LC_SampleAPCmd_t      SampleAPCmd;
+    LC_RTSRequestCmd_t    RTSRequestCmd;
 } UT_CmdBuf_t;
 
 extern UT_CmdBuf_t UT_CmdBuf;
@@ -81,8 +83,8 @@ extern UT_CmdBuf_t UT_CmdBuf;
 #define ADD_TEST(test) UtTest_Add((Test_##test), LC_UT_Setup, LC_UT_TearDown, #test)
 
 /* Unit test MID */
-#define LC_UT_MID_1 CFE_SB_ValueToMsgId(CFE_PLATFORM_TLM_MID_BASE + 1)
-#define LC_UT_MID_2 CFE_SB_ValueToMsgId(CFE_PLATFORM_TLM_MID_BASE + 2)
+#define LC_UT_MID_1 CFE_SB_ValueToMsgId(1)
+#define LC_UT_MID_2 CFE_SB_ValueToMsgId(2)
 
 /*
  * Setup function prior to every test

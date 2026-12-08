@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -106,8 +105,8 @@
  */
 #ifndef LC_STATE_POWER_ON_RESET
 #error LC_STATE_POWER_ON_RESET must be defined!
-#elif (LC_STATE_POWER_ON_RESET != LC_STATE_ACTIVE) && (LC_STATE_POWER_ON_RESET != LC_STATE_PASSIVE) && \
-    (LC_STATE_POWER_ON_RESET != LC_STATE_DISABLED)
+#elif (LC_STATE_POWER_ON_RESET != LC_STATE_ACTIVE) && (LC_STATE_POWER_ON_RESET != LC_STATE_PASSIVE) \
+    && (LC_STATE_POWER_ON_RESET != LC_STATE_DISABLED)
 #error LC_STATE_POWER_ON_RESET must be defined as a supported enumerated type
 #endif
 
@@ -116,8 +115,8 @@
  */
 #ifndef LC_STATE_WHEN_CDS_RESTORED
 #error LC_STATE_WHEN_CDS_RESTORED must be defined!
-#elif (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_ACTIVE) && (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_PASSIVE) && \
-    (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_DISABLED) && (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_FROM_CDS)
+#elif (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_ACTIVE) && (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_PASSIVE) \
+    && (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_DISABLED) && (LC_STATE_WHEN_CDS_RESTORED != LC_STATE_FROM_CDS)
 #error LC_STATE_WHEN_CDS_RESTORED must be defined as a supported enumerated type
 #endif
 

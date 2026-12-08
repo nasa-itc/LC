@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -27,10 +26,31 @@
 *************************************************************************/
 #include "lc_app.h"
 #include "lc_watch.h"
-#include "lc_events.h"
+#include "lc_eventids.h"
 #include "lc_custom.h"
 #include "lc_perfids.h"
-#include "cfe_platform_cfg.h"
+#include "lc_platform_cfg.h"
+
+#include <float.h>
+#include <math.h>
+
+/*
+ * An ISO-compliant math.h header should provide "isnan" and "isfinite" macros
+ * as they are dictated by C99.  However some C libraries still in use are not
+ * fully compliant.  If these macros are not defined, define a substitute here.
+ *
+ * Note these are not ideal/complete implementations of these macros, but they
+ * are OK based on the way they are used inside this source file.  Use caution if
+ * changing the code using these, notably:
+ *  - isfinite assumes float type
+ *  - both macros evaluate the argument twice - use only with a simple variable
+ */
+#ifndef isnan
+#define isnan(x) ((x) != (x))
+#endif
+#ifndef isfinite
+#define isfinite(x) ((x) > -FLT_MAX && (x) < FLT_MAX)
+#endif
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 /*                                                                 */
@@ -75,7 +95,7 @@ void LC_CreateHashTable(void)
     CFE_SB_MsgId_t    MessageID;
     int32             MessageLinkIndex;
     int32             WatchPtTblIndex;
-    int32             Result;
+    CFE_Status_t      Result;
 
     /* Un-subscribe to any MessageID's referenced in previous Watchpoint Definition Table */
     for (MessageLinkIndex = 0; MessageLinkIndex < LC_OperData.MessageIDsCount; MessageLinkIndex++)
@@ -84,9 +104,11 @@ void LC_CreateHashTable(void)
 
         if ((Result = CFE_SB_Unsubscribe(MessageID, LC_OperData.CmdPipe)) != CFE_SUCCESS)
         {
-            CFE_EVS_SendEvent(LC_UNSUB_WP_ERR_EID, CFE_EVS_EventType_ERROR,
+            CFE_EVS_SendEvent(LC_UNSUB_WP_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
                               "Error unsubscribing watchpoint: MID=0x%08lX, RC=0x%08X",
-                              (unsigned long)CFE_SB_MsgIdToValue(MessageID), (unsigned int)Result);
+                              (unsigned long)CFE_SB_MsgIdToValue(MessageID),
+                              (unsigned int)Result);
         }
     }
 
@@ -105,7 +127,7 @@ void LC_CreateHashTable(void)
     for (WatchPtTblIndex = 0; WatchPtTblIndex < LC_MAX_WATCHPOINTS; WatchPtTblIndex++)
     {
         /* Skip unused watchpoint table entries */
-        if (LC_OperData.WDTPtr[WatchPtTblIndex].DataType != LC_WATCH_NOT_USED)
+        if (LC_OperData.WDTPtr[WatchPtTblIndex].DataType != LC_DATA_WATCH_NOT_USED)
         {
             MessageID = LC_OperData.WDTPtr[WatchPtTblIndex].MessageID;
 
@@ -146,7 +168,7 @@ LC_WatchPtList_t *LC_AddWatchpoint(CFE_SB_MsgId_t MessageID)
     LC_WatchPtList_t *WatchPtLink;
     bool              NeedSubscription;
     int32             HashTableIndex;
-    int32             Result;
+    CFE_Status_t      Result;
 
     /* Hash function converts MessageID into hash table index */
     HashTableIndex = LC_GetHashTableIndex(MessageID);
@@ -203,9 +225,11 @@ LC_WatchPtList_t *LC_AddWatchpoint(CFE_SB_MsgId_t MessageID)
         if ((Result = CFE_SB_Subscribe(MessageID, LC_OperData.CmdPipe)) != CFE_SUCCESS)
         {
             /* Signal the error, but continue */
-            CFE_EVS_SendEvent(LC_SUB_WP_ERR_EID, CFE_EVS_EventType_ERROR,
+            CFE_EVS_SendEvent(LC_SUB_WP_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
                               "Error subscribing watchpoint: MID=0x%08lX, RC=0x%08X",
-                              (unsigned long)CFE_SB_MsgIdToValue(MessageID), (unsigned int)Result);
+                              (unsigned long)CFE_SB_MsgIdToValue(MessageID),
+                              (unsigned int)Result);
         }
     }
 
@@ -246,8 +270,8 @@ LC_WatchPtList_t *LC_AddWatchpoint(CFE_SB_MsgId_t MessageID)
 void LC_CheckMsgForWPs(CFE_SB_MsgId_t MessageID, const CFE_SB_Buffer_t *BufPtr)
 {
     CFE_TIME_SysTime_t Timestamp;
-    LC_MessageList_t * MessageList;
-    LC_WatchPtList_t * WatchPtList;
+    LC_MessageList_t  *MessageList;
+    LC_WatchPtList_t  *WatchPtList;
     bool               WatchPtFound = false;
 
     Timestamp.Seconds    = 0;
@@ -316,7 +340,8 @@ void LC_CheckMsgForWPs(CFE_SB_MsgId_t MessageID, const CFE_SB_Buffer_t *BufPtr)
         else
         {
             /* MessageID with no defined watchpoints */
-            CFE_EVS_SendEvent(LC_MID_INF_EID, CFE_EVS_EventType_INFORMATION,
+            CFE_EVS_SendEvent(LC_MID_INF_EID,
+                              CFE_EVS_EventType_INFORMATION,
                               "Msg with unreferenced message ID rcvd: ID = 0x%08lX",
                               (unsigned long)CFE_SB_MsgIdToValue(MessageID));
         }
@@ -349,7 +374,7 @@ void LC_ProcessWP(uint16 WatchIndex, const CFE_SB_Buffer_t *BufPtr, CFE_TIME_Sys
     if (SizedDataValid == true)
     {
         /*
-        ** Get the last evalution result for this watchpoint
+        ** Get the last evaluation result for this watchpoint
         */
         PreviousResult = LC_OperData.WRTPtr[WatchIndex].WatchResult;
 
@@ -450,29 +475,31 @@ uint8 LC_OperatorCompare(uint16 WatchIndex, uint32 ProcessedWPData)
      */
     switch (LC_OperData.WDTPtr[WatchIndex].DataType)
     {
-        case LC_DATA_UBYTE:
-        case LC_DATA_BYTE:
+        case LC_DATA_WATCH_UBYTE:
+        case LC_DATA_WATCH_BYTE:
             WatchpointValue.Unsigned8 = ProcessedWPData & 0xFF;
             break;
 
-        case LC_DATA_WORD_BE:
-        case LC_DATA_WORD_LE:
-        case LC_DATA_UWORD_BE:
-        case LC_DATA_UWORD_LE:
+        case LC_DATA_WATCH_WORD_BE:
+        case LC_DATA_WATCH_WORD_LE:
+        case LC_DATA_WATCH_UWORD_BE:
+        case LC_DATA_WATCH_UWORD_LE:
             WatchpointValue.Unsigned16 = ProcessedWPData & 0xFFFF;
             break;
 
-        case LC_DATA_DWORD_BE:
-        case LC_DATA_DWORD_LE:
-        case LC_DATA_UDWORD_BE:
-        case LC_DATA_UDWORD_LE:
-        case LC_DATA_FLOAT_BE:
-        case LC_DATA_FLOAT_LE:
+        case LC_DATA_WATCH_DWORD_BE:
+        case LC_DATA_WATCH_DWORD_LE:
+        case LC_DATA_WATCH_UDWORD_BE:
+        case LC_DATA_WATCH_UDWORD_LE:
+        case LC_DATA_WATCH_FLOAT_BE:
+        case LC_DATA_WATCH_FLOAT_LE:
         default:
             WatchpointValue.Unsigned32 = ProcessedWPData;
             break;
     }
-    ComparisonValue = LC_OperData.WDTPtr[WatchIndex].ComparisonValue;
+    /* SAD: Using memcpy to safely copy the float value from LC_MultiType_t to ComparisonValue, preserving bitwise
+     * representation */
+    memcpy(&ComparisonValue, &LC_OperData.WDTPtr[WatchIndex].ComparisonValue, sizeof(LC_MultiType_t));
 
     /*
     ** Handle the comparison appropriately depending on the data type
@@ -484,42 +511,42 @@ uint8 LC_OperatorCompare(uint16 WatchIndex, uint32 ProcessedWPData)
         /*
         ** Signed integer types will get sign extended
         */
-        case LC_DATA_BYTE:
+        case LC_DATA_WATCH_BYTE:
             EvalResult = LC_SignedCompare(WatchIndex, WatchpointValue.Signed8, ComparisonValue.Signed8);
             break;
 
-        case LC_DATA_WORD_BE:
-        case LC_DATA_WORD_LE:
+        case LC_DATA_WATCH_WORD_BE:
+        case LC_DATA_WATCH_WORD_LE:
             EvalResult = LC_SignedCompare(WatchIndex, WatchpointValue.Signed16, ComparisonValue.Signed16);
             break;
 
-        case LC_DATA_DWORD_BE:
-        case LC_DATA_DWORD_LE:
+        case LC_DATA_WATCH_DWORD_BE:
+        case LC_DATA_WATCH_DWORD_LE:
             EvalResult = LC_SignedCompare(WatchIndex, WatchpointValue.Signed32, ComparisonValue.Signed32);
             break;
 
         /*
         ** Unsigned integer types will get zero extended
         */
-        case LC_DATA_UBYTE:
+        case LC_DATA_WATCH_UBYTE:
             EvalResult = LC_UnsignedCompare(WatchIndex, WatchpointValue.Unsigned8, ComparisonValue.Unsigned8);
             break;
 
-        case LC_DATA_UWORD_BE:
-        case LC_DATA_UWORD_LE:
+        case LC_DATA_WATCH_UWORD_BE:
+        case LC_DATA_WATCH_UWORD_LE:
             EvalResult = LC_UnsignedCompare(WatchIndex, WatchpointValue.Unsigned16, ComparisonValue.Unsigned16);
             break;
 
-        case LC_DATA_UDWORD_BE:
-        case LC_DATA_UDWORD_LE:
+        case LC_DATA_WATCH_UDWORD_BE:
+        case LC_DATA_WATCH_UDWORD_LE:
             EvalResult = LC_UnsignedCompare(WatchIndex, WatchpointValue.Unsigned32, ComparisonValue.Unsigned32);
             break;
 
         /*
         ** Floating point values are handled separately
         */
-        case LC_DATA_FLOAT_BE:
-        case LC_DATA_FLOAT_LE:
+        case LC_DATA_WATCH_FLOAT_BE:
+        case LC_DATA_WATCH_FLOAT_LE:
             EvalResult = LC_FloatCompare(WatchIndex, &WatchpointValue, &ComparisonValue);
             break;
 
@@ -528,8 +555,10 @@ uint8 LC_OperatorCompare(uint16 WatchIndex, uint32 ProcessedWPData)
             ** This should have been caught before now, but we'll
             ** handle it just in case we ever get here.
             */
-            CFE_EVS_SendEvent(LC_WP_DATATYPE_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "WP has undefined data type: WP = %d, DataType = %d", WatchIndex,
+            CFE_EVS_SendEvent(LC_WP_DATATYPE_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "WP has undefined data type: WP = %d, DataType = %d",
+                              WatchIndex,
                               LC_OperData.WDTPtr[WatchIndex].DataType);
 
             EvalResult = LC_WATCH_ERROR;
@@ -582,8 +611,11 @@ uint8 LC_SignedCompare(uint16 WatchIndex, int32 WPValue, int32 CompareValue)
             ** This should have been caught before now, but we'll
             ** handle it just in case we ever get here.
             */
-            CFE_EVS_SendEvent(LC_WP_OPERID_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "WP has invalid operator ID: WP = %d, OperID = %d", WatchIndex, OperatorID);
+            CFE_EVS_SendEvent(LC_WP_OPERID_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "WP has invalid operator ID: WP = %d, OperID = %d",
+                              WatchIndex,
+                              OperatorID);
 
             EvalResult = LC_WATCH_ERROR;
             break;
@@ -635,8 +667,11 @@ uint8 LC_UnsignedCompare(uint16 WatchIndex, uint32 WPValue, uint32 CompareValue)
             ** This should have been caught before now, but we'll
             ** handle it just in case we ever get here.
             */
-            CFE_EVS_SendEvent(LC_WP_OPERID_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "WP has invalid operator ID: WP = %d, OperID = %d", WatchIndex, OperatorID);
+            CFE_EVS_SendEvent(LC_WP_OPERID_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "WP has invalid operator ID: WP = %d, OperID = %d",
+                              WatchIndex,
+                              OperatorID);
 
             EvalResult = LC_WATCH_ERROR;
             break;
@@ -660,6 +695,13 @@ uint8 LC_FloatCompare(uint16 WatchIndex, LC_MultiType_t *WPMultiType, LC_MultiTy
 
     OperatorID = LC_OperData.WDTPtr[WatchIndex].OperatorID;
 
+    /* SAD: Using memcpy to safely copy the float value from LC_MultiType_t to WPFloat, preserving bitwise
+     * representation */
+    memcpy(&WPFloat, WPMultiType, sizeof(float));
+    /* SAD: Using memcpy to safely copy the float value from LC_MultiType_t to CompareFloat, preserving bitwise
+     * representation */
+    memcpy(&CompareFloat, CompareMultiType, sizeof(float));
+
     /*
     ** Before we do any comparison, check the watchpoint value for
     ** a floating point NAN (not-a-number). NAN comparisons don't
@@ -672,11 +714,8 @@ uint8 LC_FloatCompare(uint16 WatchIndex, LC_MultiType_t *WPMultiType, LC_MultiTy
     ** Definition Table (WDT) and any weird values should get nailed
     ** during table validation.
     */
-    if (LC_Uint32IsNAN(WPMultiType->Unsigned32) == false)
+    if (!isnan(WPFloat))
     {
-        WPFloat      = WPMultiType->Float32;
-        CompareFloat = CompareMultiType->Float32;
-
         switch (OperatorID)
         {
             case LC_OPER_LE:
@@ -710,8 +749,11 @@ uint8 LC_FloatCompare(uint16 WatchIndex, LC_MultiType_t *WPMultiType, LC_MultiTy
                 ** This should have been caught before now, but we'll
                 ** handle it just in case we ever get here.
                 */
-                CFE_EVS_SendEvent(LC_WP_OPERID_ERR_EID, CFE_EVS_EventType_ERROR,
-                                  "WP has invalid operator ID: WP = %d, OperID = %d", WatchIndex, OperatorID);
+                CFE_EVS_SendEvent(LC_WP_OPERID_ERR_EID,
+                                  CFE_EVS_EventType_ERROR,
+                                  "WP has invalid operator ID: WP = %d, OperID = %d",
+                                  WatchIndex,
+                                  OperatorID);
 
                 EvalResult = LC_WATCH_ERROR;
                 break;
@@ -721,9 +763,11 @@ uint8 LC_FloatCompare(uint16 WatchIndex, LC_MultiType_t *WPMultiType, LC_MultiTy
     } /* end LC_WPIsNAN if */
     else
     {
-        CFE_EVS_SendEvent(LC_WP_NAN_ERR_EID, CFE_EVS_EventType_ERROR,
-                          "WP data value is a float NAN: WP = %d, Value = 0x%08X", WatchIndex,
-                          (unsigned int)WPMultiType->Unsigned32);
+        CFE_EVS_SendEvent(LC_WP_NAN_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
+                          "WP data value is a float NAN: WP = %d, Value = 0x%08X",
+                          WatchIndex,
+                          *((unsigned int *)WPMultiType));
 
         EvalResult = LC_WATCH_ERROR;
     }
@@ -752,27 +796,27 @@ bool LC_WPOffsetValid(uint16 WatchIndex, const CFE_SB_Buffer_t *BufPtr)
     */
     switch (LC_OperData.WDTPtr[WatchIndex].DataType)
     {
-        case LC_DATA_BYTE:
-        case LC_DATA_UBYTE:
+        case LC_DATA_WATCH_BYTE:
+        case LC_DATA_WATCH_UBYTE:
             NumOfDataBytes = sizeof(uint8);
             break;
 
-        case LC_DATA_WORD_BE:
-        case LC_DATA_WORD_LE:
-        case LC_DATA_UWORD_BE:
-        case LC_DATA_UWORD_LE:
+        case LC_DATA_WATCH_WORD_BE:
+        case LC_DATA_WATCH_WORD_LE:
+        case LC_DATA_WATCH_UWORD_BE:
+        case LC_DATA_WATCH_UWORD_LE:
             NumOfDataBytes = sizeof(uint16);
             break;
 
-        case LC_DATA_DWORD_BE:
-        case LC_DATA_DWORD_LE:
-        case LC_DATA_UDWORD_BE:
-        case LC_DATA_UDWORD_LE:
+        case LC_DATA_WATCH_DWORD_BE:
+        case LC_DATA_WATCH_DWORD_LE:
+        case LC_DATA_WATCH_UDWORD_BE:
+        case LC_DATA_WATCH_UDWORD_LE:
             NumOfDataBytes = sizeof(uint32);
             break;
 
-        case LC_DATA_FLOAT_BE:
-        case LC_DATA_FLOAT_LE:
+        case LC_DATA_WATCH_FLOAT_BE:
+        case LC_DATA_WATCH_FLOAT_LE:
             NumOfDataBytes = sizeof(float);
             break;
 
@@ -781,8 +825,10 @@ bool LC_WPOffsetValid(uint16 WatchIndex, const CFE_SB_Buffer_t *BufPtr)
             ** This should have been caught before now, but we'll
             ** handle it just in case we ever get here.
             */
-            CFE_EVS_SendEvent(LC_WP_DATATYPE_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "WP has undefined data type: WP = %d, DataType = %d", WatchIndex,
+            CFE_EVS_SendEvent(LC_WP_DATATYPE_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "WP has undefined data type: WP = %d, DataType = %d",
+                              WatchIndex,
                               LC_OperData.WDTPtr[WatchIndex].DataType);
 
             LC_OperData.WRTPtr[WatchIndex].WatchResult      = LC_WATCH_ERROR;
@@ -803,9 +849,13 @@ bool LC_WPOffsetValid(uint16 WatchIndex, const CFE_SB_Buffer_t *BufPtr)
 
         CFE_MSG_GetMsgId(&BufPtr->Msg, &MessageID);
 
-        CFE_EVS_SendEvent(LC_WP_OFFSET_ERR_EID, CFE_EVS_EventType_ERROR,
+        CFE_EVS_SendEvent(LC_WP_OFFSET_ERR_EID,
+                          CFE_EVS_EventType_ERROR,
                           "WP offset error: MID = 0x%08lX, WP = %d, Offset = %d, DataSize = %d, MsgLen = %d",
-                          (unsigned long)CFE_SB_MsgIdToValue(MessageID), WatchIndex, (int)Offset, (int)NumOfDataBytes,
+                          (unsigned long)CFE_SB_MsgIdToValue(MessageID),
+                          WatchIndex,
+                          (int)Offset,
+                          (int)NumOfDataBytes,
                           (int)MsgLength);
 
         LC_OperData.WRTPtr[WatchIndex].WatchResult      = LC_WATCH_ERROR;
@@ -822,10 +872,15 @@ bool LC_WPOffsetValid(uint16 WatchIndex, const CFE_SB_Buffer_t *BufPtr)
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 void LC_CopyBytesWithSwap(LC_MultiType_t *DestBuffer, const uint8 *SrcPtr, LC_MultiType_t *SwapMap, uint32 NumBytes)
 {
+    uint8       *DestPtr;
+    const uint8 *SwapMapPtr;
+
+    DestPtr    = (uint8 *)DestBuffer;
+    SwapMapPtr = (const uint8 *)SwapMap;
     while (NumBytes > 0)
     {
         --NumBytes;
-        DestBuffer->RawByte[NumBytes] = SrcPtr[SwapMap->RawByte[NumBytes] & 0x3];
+        DestPtr[NumBytes] = SrcPtr[SwapMapPtr[NumBytes] & 0x3];
     }
 }
 
@@ -850,53 +905,53 @@ bool LC_GetSizedWPData(uint16 WatchIndex, const uint8 *WPDataPtr, uint32 *SizedD
     */
     switch (LC_OperData.WDTPtr[WatchIndex].DataType)
     {
-        case LC_DATA_BYTE:
-            TempBuffer.Unsigned8 = *WPDataPtr;
-            ConvBuffer.Signed32  = TempBuffer.Signed8; /* Extend signed 8 bit value to 32 bits */
+        case LC_DATA_WATCH_BYTE:
+            TempBuffer.Signed8 = *WPDataPtr;
+            *SizedDataPtr      = TempBuffer.Signed8; /* Extend signed 8 bit value to 32 bits */
             break;
 
-        case LC_DATA_UBYTE:
-            ConvBuffer.Unsigned32 = *WPDataPtr; /* Extend unsigned 8 bit value to 32 bits */
+        case LC_DATA_WATCH_UBYTE:
+            *SizedDataPtr = *WPDataPtr; /* Extend unsigned 8 bit value to 32 bits */
             break;
 
-        case LC_DATA_WORD_BE:
+        case LC_DATA_WATCH_WORD_BE:
             ConvBuffer.Unsigned16 = LC_16BIT_BE_VAL;
             LC_CopyBytesWithSwap(&TempBuffer, WPDataPtr, &ConvBuffer, sizeof(int16));
-            ConvBuffer.Signed32 = TempBuffer.Signed16; /* Extend signed 16 bit value to 32 bits */
+            *SizedDataPtr = TempBuffer.Signed16; /* Extend signed 16 bit value to 32 bits */
             break;
 
-        case LC_DATA_WORD_LE:
+        case LC_DATA_WATCH_WORD_LE:
             ConvBuffer.Unsigned16 = LC_16BIT_LE_VAL;
             LC_CopyBytesWithSwap(&TempBuffer, WPDataPtr, &ConvBuffer, sizeof(int16));
-            ConvBuffer.Signed32 = TempBuffer.Signed16; /* Extend signed 16 bit value to 32 bits */
+            *SizedDataPtr = TempBuffer.Signed16; /* Extend signed 16 bit value to 32 bits */
             break;
 
-        case LC_DATA_UWORD_BE:
+        case LC_DATA_WATCH_UWORD_BE:
             ConvBuffer.Unsigned16 = LC_16BIT_BE_VAL;
             LC_CopyBytesWithSwap(&TempBuffer, WPDataPtr, &ConvBuffer, sizeof(uint16));
-            ConvBuffer.Unsigned32 = TempBuffer.Unsigned16; /* Extend unsigned 16 bit value to 32 bits */
+            *SizedDataPtr = TempBuffer.Unsigned16; /* Extend unsigned 16 bit value to 32 bits */
             break;
 
-        case LC_DATA_UWORD_LE:
+        case LC_DATA_WATCH_UWORD_LE:
             ConvBuffer.Unsigned16 = LC_16BIT_LE_VAL;
             LC_CopyBytesWithSwap(&TempBuffer, WPDataPtr, &ConvBuffer, sizeof(uint16));
-            ConvBuffer.Unsigned32 = TempBuffer.Unsigned16; /* Extend unsigned 16 bit value to 32 bits */
+            *SizedDataPtr = TempBuffer.Unsigned16; /* Extend unsigned 16 bit value to 32 bits */
             break;
 
-        case LC_DATA_DWORD_BE:
-        case LC_DATA_UDWORD_BE:
-        case LC_DATA_FLOAT_BE:
+        case LC_DATA_WATCH_DWORD_BE:
+        case LC_DATA_WATCH_UDWORD_BE:
+        case LC_DATA_WATCH_FLOAT_BE:
             ConvBuffer.Unsigned32 = LC_32BIT_BE_VAL;
             LC_CopyBytesWithSwap(&TempBuffer, WPDataPtr, &ConvBuffer, sizeof(uint32));
-            ConvBuffer.Unsigned32 = TempBuffer.Unsigned32; /* Straight copy - no extension (signed or unsigned) */
+            *SizedDataPtr = TempBuffer.Unsigned32; /* Straight copy - no extension (signed or unsigned) */
             break;
 
-        case LC_DATA_DWORD_LE:
-        case LC_DATA_UDWORD_LE:
-        case LC_DATA_FLOAT_LE:
+        case LC_DATA_WATCH_DWORD_LE:
+        case LC_DATA_WATCH_UDWORD_LE:
+        case LC_DATA_WATCH_FLOAT_LE:
             ConvBuffer.Unsigned32 = LC_32BIT_LE_VAL;
             LC_CopyBytesWithSwap(&TempBuffer, WPDataPtr, &ConvBuffer, sizeof(uint32));
-            ConvBuffer.Unsigned32 = TempBuffer.Unsigned32; /* Straight copy - no extension (signed or unsigned) */
+            *SizedDataPtr = TempBuffer.Unsigned32; /* Straight copy - no extension (signed or unsigned) */
             break;
 
         default:
@@ -904,27 +959,24 @@ bool LC_GetSizedWPData(uint16 WatchIndex, const uint8 *WPDataPtr, uint32 *SizedD
             ** This should have been caught before now, but we'll
             ** handle it just in case we ever get here.
             */
-            CFE_EVS_SendEvent(LC_WP_DATATYPE_ERR_EID, CFE_EVS_EventType_ERROR,
-                              "WP has undefined data type: WP = %d, DataType = %d", WatchIndex,
+            CFE_EVS_SendEvent(LC_WP_DATATYPE_ERR_EID,
+                              CFE_EVS_EventType_ERROR,
+                              "WP has undefined data type: WP = %d, DataType = %d",
+                              WatchIndex,
                               LC_OperData.WDTPtr[WatchIndex].DataType);
 
             LC_OperData.WRTPtr[WatchIndex].WatchResult      = LC_WATCH_ERROR;
             LC_OperData.WRTPtr[WatchIndex].CountdownToStale = 0;
 
-            Success = false;
+            Success       = false;
+            *SizedDataPtr = 0;
             break;
 
     } /* end switch */
 
     /*
-    ** Set result value
-    */
-    *SizedDataPtr = ConvBuffer.Unsigned32;
-
-    /*
     ** Return success flag
     */
-
     return Success;
 }
 
@@ -937,14 +989,15 @@ int32 LC_ValidateWDT(void *TableData)
 {
     LC_WDTEntry_t *TableArray = (LC_WDTEntry_t *)TableData;
 
-    int32 EntryResult = LC_WDTVAL_NO_ERR;
+    int32 EntryResult = LC_WDTVAL_ERR_NONE;
     int32 TableResult = CFE_SUCCESS;
     int32 TableIndex;
 
     uint8          DataType;
     uint8          OperatorID;
     CFE_SB_MsgId_t MessageID;
-    uint32         CompareValue;
+    uint32         PrintableBits;
+    float          FloatValue;
 
     int32 GoodCount   = 0;
     int32 BadCount    = 0;
@@ -955,22 +1008,23 @@ int32 LC_ValidateWDT(void *TableData)
     */
     for (TableIndex = 0; TableIndex < LC_MAX_WATCHPOINTS; TableIndex++)
     {
-        DataType     = TableArray[TableIndex].DataType;
-        OperatorID   = TableArray[TableIndex].OperatorID;
-        MessageID    = TableArray[TableIndex].MessageID;
-        CompareValue = TableArray[TableIndex].ComparisonValue.Unsigned32;
+        DataType   = TableArray[TableIndex].DataType;
+        OperatorID = TableArray[TableIndex].OperatorID;
+        MessageID  = TableArray[TableIndex].MessageID;
 
-        if (DataType == LC_WATCH_NOT_USED)
+        if (DataType == LC_DATA_WATCH_NOT_USED)
         {
             /*
             ** Unused table entry
             */
             UnusedCount++;
         }
-        else if ((DataType != LC_DATA_BYTE) && (DataType != LC_DATA_UBYTE) && (DataType != LC_DATA_WORD_BE) &&
-                 (DataType != LC_DATA_WORD_LE) && (DataType != LC_DATA_UWORD_BE) && (DataType != LC_DATA_UWORD_LE) &&
-                 (DataType != LC_DATA_DWORD_BE) && (DataType != LC_DATA_DWORD_LE) && (DataType != LC_DATA_UDWORD_BE) &&
-                 (DataType != LC_DATA_UDWORD_LE) && (DataType != LC_DATA_FLOAT_BE) && (DataType != LC_DATA_FLOAT_LE))
+        else if ((DataType != LC_DATA_WATCH_BYTE) && (DataType != LC_DATA_WATCH_UBYTE)
+                 && (DataType != LC_DATA_WATCH_WORD_BE) && (DataType != LC_DATA_WATCH_WORD_LE)
+                 && (DataType != LC_DATA_WATCH_UWORD_BE) && (DataType != LC_DATA_WATCH_UWORD_LE)
+                 && (DataType != LC_DATA_WATCH_DWORD_BE) && (DataType != LC_DATA_WATCH_DWORD_LE)
+                 && (DataType != LC_DATA_WATCH_UDWORD_BE) && (DataType != LC_DATA_WATCH_UDWORD_LE)
+                 && (DataType != LC_DATA_WATCH_FLOAT_BE) && (DataType != LC_DATA_WATCH_FLOAT_LE))
         {
             /*
             ** Invalid data type
@@ -978,9 +1032,9 @@ int32 LC_ValidateWDT(void *TableData)
             BadCount++;
             EntryResult = LC_WDTVAL_ERR_DATATYPE;
         }
-        else if ((OperatorID != LC_OPER_LT) && (OperatorID != LC_OPER_LE) && (OperatorID != LC_OPER_NE) &&
-                 (OperatorID != LC_OPER_EQ) && (OperatorID != LC_OPER_GE) && (OperatorID != LC_OPER_GT) &&
-                 (OperatorID != LC_OPER_CUSTOM))
+        else if ((OperatorID != LC_OPER_LT) && (OperatorID != LC_OPER_LE) && (OperatorID != LC_OPER_NE)
+                 && (OperatorID != LC_OPER_EQ) && (OperatorID != LC_OPER_GE) && (OperatorID != LC_OPER_GT)
+                 && (OperatorID != LC_OPER_CUSTOM))
         {
             /*
             ** Invalid operator
@@ -996,18 +1050,22 @@ int32 LC_ValidateWDT(void *TableData)
             BadCount++;
             EntryResult = LC_WDTVAL_ERR_MID;
         }
-        else if ((DataType == LC_DATA_FLOAT_BE) || (DataType == LC_DATA_FLOAT_LE))
+        else if ((DataType == LC_DATA_WATCH_FLOAT_BE) || (DataType == LC_DATA_WATCH_FLOAT_LE))
         {
+            /* SAD: Using memcpy to safely copy the float value from LC_MultiType_t to FloatValue, preserving bitwise
+             * representation */
+            memcpy(&FloatValue, &TableArray[TableIndex].ComparisonValue, sizeof(FloatValue));
+
             /*
             ** Check the floating point comparison value for
             ** NAN (not-a-number) or infinite values
             */
-            if (LC_Uint32IsNAN(CompareValue) == true)
+            if (isnan(FloatValue))
             {
                 BadCount++;
                 EntryResult = LC_WDTVAL_ERR_FPNAN;
             }
-            else if (LC_Uint32IsInfinite(CompareValue) == true)
+            else if (!isfinite(FloatValue))
             {
                 BadCount++;
                 EntryResult = LC_WDTVAL_ERR_FPINF;
@@ -1031,19 +1089,29 @@ int32 LC_ValidateWDT(void *TableData)
         /*
         ** Generate detailed event for "first" error
         */
-        if ((EntryResult != LC_WDTVAL_NO_ERR) && (TableResult == CFE_SUCCESS))
+        if ((EntryResult != LC_WDTVAL_ERR_NONE) && (TableResult == CFE_SUCCESS))
         {
             if ((EntryResult == LC_WDTVAL_ERR_FPNAN) || (EntryResult == LC_WDTVAL_ERR_FPINF))
             {
-                CFE_EVS_SendEvent(LC_WDTVAL_FPERR_EID, CFE_EVS_EventType_ERROR,
-                                  "WDT verify float err: WP = %d, Err = %d, ComparisonValue = 0x%08X", (int)TableIndex,
-                                  (int)EntryResult, (unsigned int)CompareValue);
+                /* SAD: Using memcpy to safely copy the uint32 value from LC_MultiType_t to PrintableBits, preserving
+                 * bitwise representation */
+                memcpy(&PrintableBits, &TableArray[TableIndex].ComparisonValue, sizeof(PrintableBits));
+                CFE_EVS_SendEvent(LC_WDTVAL_FPERR_EID,
+                                  CFE_EVS_EventType_ERROR,
+                                  "WDT verify float err: WP = %d, Err = %d, ComparisonValue = 0x%08X",
+                                  (int)TableIndex,
+                                  (int)EntryResult,
+                                  (unsigned int)PrintableBits);
             }
             else
             {
-                CFE_EVS_SendEvent(LC_WDTVAL_ERR_EID, CFE_EVS_EventType_ERROR,
+                CFE_EVS_SendEvent(LC_WDTVAL_ERR_EID,
+                                  CFE_EVS_EventType_ERROR,
                                   "WDT verify err: WP = %d, Err = %d, DType = %d, Oper = %d, MID = 0x%08lX",
-                                  (int)TableIndex, (int)EntryResult, DataType, OperatorID,
+                                  (int)TableIndex,
+                                  (int)EntryResult,
+                                  DataType,
+                                  OperatorID,
                                   (unsigned long)CFE_SB_MsgIdToValue(MessageID));
             }
 
@@ -1055,78 +1123,12 @@ int32 LC_ValidateWDT(void *TableData)
     /*
     ** Generate informational event with error totals
     */
-    CFE_EVS_SendEvent(LC_WDTVAL_INF_EID, CFE_EVS_EventType_INFORMATION,
-                      "WDT verify results: good = %d, bad = %d, unused = %d", (int)GoodCount, (int)BadCount,
+    CFE_EVS_SendEvent(LC_WDTVAL_INF_EID,
+                      CFE_EVS_EventType_INFORMATION,
+                      "WDT verify results: good = %d, bad = %d, unused = %d",
+                      (int)GoodCount,
+                      (int)BadCount,
                       (int)UnusedCount);
 
     return TableResult;
-}
-
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-/*                                                                 */
-/* Test if a 32 bit integer's value would be a floating point      */
-/* NAN (not-a-number). Assumes IEEE-754 floating point format      */
-/*                                                                 */
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-bool LC_Uint32IsNAN(uint32 Data)
-{
-    bool   Result = false;
-    uint32 Exponent;
-    uint32 Fraction;
-
-    /*
-    ** Check if the exponent field is all 1's
-    */
-    Exponent = Data & LC_IEEE_EXPONENT_MASK;
-
-    if (Exponent == LC_IEEE_EXPONENT_MASK)
-    {
-        /*
-        ** If the fraction field is also non-zero,
-        ** it's a NAN
-        */
-        Fraction = Data & LC_IEEE_FRACTION_MASK;
-
-        if (Fraction > 0)
-        {
-            Result = true;
-        }
-    }
-
-    return Result;
-}
-
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-/*                                                                 */
-/* Test if a 32 bit integer's value would be an infinite           */
-/* (positive or negative) floating point number. Assumes           */
-/* IEEE-754 floating point format                                  */
-/*                                                                 */
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-bool LC_Uint32IsInfinite(uint32 Data)
-{
-    bool   Result = false;
-    uint32 Exponent;
-    uint32 Fraction;
-
-    /*
-    ** Check if the exponent field is all 1's
-    */
-    Exponent = Data & LC_IEEE_EXPONENT_MASK;
-
-    if (Exponent == LC_IEEE_EXPONENT_MASK)
-    {
-        /*
-        ** If the fraction field is also zero,
-        ** it's infinite
-        */
-        Fraction = Data & LC_IEEE_FRACTION_MASK;
-
-        if (Fraction == 0)
-        {
-            Result = true;
-        }
-    }
-
-    return Result;
 }

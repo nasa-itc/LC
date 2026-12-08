@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -232,7 +231,7 @@ uint8 LC_UnsignedCompare(uint16 WatchIndex, uint32 WPValue, uint32 CompareValue)
  *
  *  \par Description
  *       Support function for watchpoint processing that will perform
- *       an floating point watchpoint data comparison based upon the operator
+ *       a floating point watchpoint data comparison based upon the operator
  *       specified in the watchpoint definition table
  *
  *  \par Assumptions, External Events, and Notes:
@@ -312,44 +311,6 @@ bool LC_WPOffsetValid(uint16 WatchIndex, const CFE_SB_Buffer_t *BufPtr);
  *  \retval false An error occurred
  */
 bool LC_GetSizedWPData(uint16 WatchIndex, const uint8 *WPDataPtr, uint32 *SizedDataPtr);
-
-/**
- * \brief Check uint32 for float NAN
- *
- *  \par Description
- *       Utility function for watchpoint processing that will test if
- *       a uint32 value would result in a NAN (not-a-number) value if
- *       it was interpreted as a float.
- *
- *  \par Assumptions, External Events, and Notes:
- *       None
- *
- *  \param [in]  Data     The uint32 value to check
- *
- *  \return Boolean is a float NAN result
- *  \retval true Value is a float NAN
- *  \retval false Value is not a float NAN
- */
-bool LC_Uint32IsNAN(uint32 Data);
-
-/**
- * \brief Check uint32 for float infinite
- *
- *  \par Description
- *       Utility function for watchpoint processing that will test if
- *       a uint32 value would result in an infinite value if
- *       it was interpreted as a float.
- *
- *  \par Assumptions, External Events, and Notes:
- *       None
- *
- *  \param [in]  Data     The uint32 value to check
- *
- *  \return Boolean is a float infinite result
- *  \retval true Value is an inifinite float
- *  \retval valse Value is not an inifinite float
- */
-bool LC_Uint32IsInfinite(uint32 Data);
 
 /**
  * \brief Convert messageID into hash table index

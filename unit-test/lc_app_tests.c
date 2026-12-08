@@ -1,8 +1,7 @@
 /************************************************************************
- * NASA Docket No. GSC-18,921-1, and identified as “CFS Limit Checker
- * Application version 2.2.1”
+ * NASA Docket No. GSC-19,200-1, and identified as "cFS Draco"
  *
- * Copyright (c) 2021 United States Government as represented by the
+ * Copyright (c) 2023 United States Government as represented by the
  * Administrator of the National Aeronautics and Space Administration.
  * All Rights Reserved.
  *
@@ -28,13 +27,16 @@
 
 #include "lc_app.h"
 #include "lc_msg.h"
+#include "lc_tbldefs.h"
 #include "lc_msgdefs.h"
 #include "lc_msgids.h"
-#include "lc_events.h"
+#include "lc_eventids.h"
 #include "lc_version.h"
 #include "lc_utils.h"
 #include "lc_test_utils.h"
+#include "lc_dispatch.h"
 #include "lc_cmds.h"
+#include "lc_platform_cfg.h"
 
 #include "cfe.h"
 
@@ -53,7 +55,9 @@ uint8 call_count_CFE_EVS_SendEvent;
  */
 
 uint16 LC_APP_TEST_CFE_TBL_RegisterHookCount;
-int32  LC_APP_TEST_CFE_TBL_RegisterHook1(void *UserObj, int32 StubRetcode, uint32 CallCount,
+int32  LC_APP_TEST_CFE_TBL_RegisterHook1(void                   *UserObj,
+                                         int32                   StubRetcode,
+                                         uint32                  CallCount,
                                          const UT_StubContext_t *Context)
 {
     LC_APP_TEST_CFE_TBL_RegisterHookCount++;
@@ -64,7 +68,9 @@ int32  LC_APP_TEST_CFE_TBL_RegisterHook1(void *UserObj, int32 StubRetcode, uint3
         return CFE_TBL_INFO_RECOVERED_TBL;
 }
 
-int32 LC_APP_TEST_CFE_TBL_RegisterHook2(void *UserObj, int32 StubRetcode, uint32 CallCount,
+int32 LC_APP_TEST_CFE_TBL_RegisterHook2(void                   *UserObj,
+                                        int32                   StubRetcode,
+                                        uint32                  CallCount,
                                         const UT_StubContext_t *Context)
 {
     LC_APP_TEST_CFE_TBL_RegisterHookCount++;
@@ -75,7 +81,9 @@ int32 LC_APP_TEST_CFE_TBL_RegisterHook2(void *UserObj, int32 StubRetcode, uint32
         return CFE_TBL_INFO_RECOVERED_TBL;
 }
 
-int32 LC_APP_TEST_CFE_TBL_RegisterHook3(void *UserObj, int32 StubRetcode, uint32 CallCount,
+int32 LC_APP_TEST_CFE_TBL_RegisterHook3(void                   *UserObj,
+                                        int32                   StubRetcode,
+                                        uint32                  CallCount,
                                         const UT_StubContext_t *Context)
 {
     LC_APP_TEST_CFE_TBL_RegisterHookCount++;
@@ -86,7 +94,9 @@ int32 LC_APP_TEST_CFE_TBL_RegisterHook3(void *UserObj, int32 StubRetcode, uint32
         return CFE_SUCCESS;
 }
 
-int32 LC_APP_TEST_CFE_TBL_RegisterHook4(void *UserObj, int32 StubRetcode, uint32 CallCount,
+int32 LC_APP_TEST_CFE_TBL_RegisterHook4(void                   *UserObj,
+                                        int32                   StubRetcode,
+                                        uint32                  CallCount,
                                         const UT_StubContext_t *Context)
 {
     LC_APP_TEST_CFE_TBL_RegisterHookCount++;
@@ -263,10 +273,22 @@ void LC_AppMain_Test_SbTimeout(void)
     UtAssert_INT32_EQ(UT_GetStubCount(UT_KEY(LC_PerformMaintenance)), 1);
 }
 
+void LC_AppMain_Test_SbNoMessage(void)
+{
+    UT_SetDeferredRetcode(UT_KEY(CFE_ES_RunLoop), 1, true);
+    UT_SetDeferredRetcode(UT_KEY(CFE_ES_RunLoop), 1, false);
+
+    UT_SetDeferredRetcode(UT_KEY(CFE_SB_ReceiveBuffer), 1, CFE_SB_NO_MESSAGE);
+
+    UtAssert_VOIDCALL(LC_AppMain());
+
+    UtAssert_STUB_COUNT(CFE_ES_ExitApp, 1);
+}
+
 void LC_AppInit_Test_Nominal(void)
 {
-    int32 Result;
-    char  Message[125];
+    CFE_Status_t Result;
+    char         Message[125];
 
     memset(&LC_OperData, 1, sizeof(LC_OperData));
     memset(&LC_AppData, 1, sizeof(LC_AppData));
@@ -278,9 +300,12 @@ void LC_AppInit_Test_Nominal(void)
     Result = LC_AppInit();
 
     /* Verify results */
-    sprintf(Message, "LC Initialized. Version %d.%d.%d.%d", LC_MAJOR_VERSION, LC_MINOR_VERSION, LC_REVISION,
+    sprintf(Message,
+            "LC Initialized. Version %d.%d.%d.%d",
+            LC_MAJOR_VERSION,
+            LC_MINOR_VERSION,
+            LC_REVISION,
             LC_MISSION_REV);
-    /*    UtAssert_True (Ut_CFE_EVS_EventSent(LC_INIT_INF_EID, CFE_EVS_INFORMATION, Message), Message); */
 
     UtAssert_INT32_EQ(Result, CFE_SUCCESS);
 
@@ -291,7 +316,7 @@ void LC_AppInit_Test_Nominal(void)
     /* Note: not testing LC_OperData.ARTPtr == 0, because it is modified by a subfunction */
     /* Note: not testing LC_OperData.WDTHandle == 0, because it is modified by a subfunction */
     /* Note: not testing LC_OperData.ADTHandle == 0, because it is modified by a subfunction */
-    UtAssert_INT32_EQ(LC_OperData.WRTHandle, 0);
+    UtAssert_INT32_EQ(CFE_TBL_HANDLE_INT(LC_OperData.WRTHandle), 0);
     /* Note: not testing LC_OperData.ARTHandle == 0, because it is modified by a subfunction */
     UtAssert_BOOL_FALSE(CFE_RESOURCEID_TEST_DEFINED(LC_OperData.WRTDataCDSHandle));
     UtAssert_BOOL_FALSE(CFE_RESOURCEID_TEST_DEFINED(LC_OperData.ARTDataCDSHandle));
@@ -328,7 +353,7 @@ void LC_AppInit_Test_Nominal(void)
 
 void LC_AppInit_Test_EVSInitError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to prevent errors when initializing tables */
     UT_SetDefaultReturnValue(UT_KEY(CFE_TBL_Load), CFE_SUCCESS);
@@ -348,7 +373,7 @@ void LC_AppInit_Test_EVSInitError(void)
 
 void LC_AppInit_Test_SBInitError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to prevent errors when initializing tables */
     UT_SetDefaultReturnValue(UT_KEY(CFE_TBL_Load), CFE_SUCCESS);
@@ -369,7 +394,7 @@ void LC_AppInit_Test_SBInitError(void)
 
 void LC_AppInit_Test_TableInitError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to cause LC_TableInit to return -1, in order to satisfy subsequent condition "Status != CFE_SUCCESS" */
     UT_SetDefaultReturnValue(UT_KEY(CFE_TBL_Load), -1);
@@ -387,7 +412,7 @@ void LC_AppInit_Test_TableInitError(void)
 
 void LC_EvsInit_Test_Nominal(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Execute the function being tested */
     Result = LC_EvsInit();
@@ -401,7 +426,7 @@ void LC_EvsInit_Test_Nominal(void)
 
 void LC_EvsInit_Test_EVSRegisterError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to generate system log message "LC App: Error Registering For Event Services" */
     UT_SetDefaultReturnValue(UT_KEY(CFE_EVS_Register), -1);
@@ -412,17 +437,13 @@ void LC_EvsInit_Test_EVSRegisterError(void)
     /* Verify results */
     UtAssert_True(Result == -1, "Result == -1");
 
-    /*    UtAssert_True
-            (Ut_CFE_ES_SysLogWritten("LC App: Error Registering For Event Services, RC = 0xFFFFFFFF\n"),
-            "LC App: Error Registering For Event Services, RC = 0xFFFFFFFF");*/
-
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
     UtAssert_INT32_EQ(call_count_CFE_EVS_SendEvent, 0);
 }
 
 void LC_SbInit_Test_Nominal(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Execute the function being tested */
     Result = LC_SbInit();
@@ -436,7 +457,7 @@ void LC_SbInit_Test_Nominal(void)
 
 void LC_SbInit_Test_CreatePipeError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to generate error message LC_CR_PIPE_ERR_EID */
     UT_SetDefaultReturnValue(UT_KEY(CFE_SB_CreatePipe), -1);
@@ -445,10 +466,6 @@ void LC_SbInit_Test_CreatePipeError(void)
     Result = LC_SbInit();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_CR_PIPE_ERR_EID, CFE_EVS_ERROR, "Error Creating LC Pipe, RC=0xFFFFFFFF"),
-            "Error Creating LC Pipe, RC=0xFFFFFFFF");
-    */
     UtAssert_True(Result == -1, "Result == -1");
 
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
@@ -457,7 +474,7 @@ void LC_SbInit_Test_CreatePipeError(void)
 
 void LC_SbInit_Test_SubscribeHKReqError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to generate error message LC_SUB_HK_REQ_ERR_EID */
     UT_SetDefaultReturnValue(UT_KEY(CFE_SB_Subscribe), -1);
@@ -466,10 +483,6 @@ void LC_SbInit_Test_SubscribeHKReqError(void)
     Result = LC_SbInit();
 
     /* Verify results */
-    /*   UtAssert_True
-           (Ut_CFE_EVS_EventSent(LC_SUB_HK_REQ_ERR_EID, CFE_EVS_ERROR, "Error Subscribing to HK Request, MID=0x18A5,
-       RC=0xFFFFFFFF"), "Error Subscribing to HK Request, MID=0x18A5, RC=0xFFFFFFFF");
-   */
     UtAssert_True(Result == -1, "Result == -1");
 
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
@@ -478,7 +491,7 @@ void LC_SbInit_Test_SubscribeHKReqError(void)
 
 void LC_SbInit_Test_SubscribeGndCmdError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to generate error message LC_SUB_GND_CMD_ERR_EID */
     UT_SetDeferredRetcode(UT_KEY(CFE_SB_Subscribe), 2, -1);
@@ -487,10 +500,6 @@ void LC_SbInit_Test_SubscribeGndCmdError(void)
     Result = LC_SbInit();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_SUB_GND_CMD_ERR_EID, CFE_EVS_ERROR, "Error Subscribing to GND CMD, MID=0x18A4,
-       RC=0xFFFFFFFF"), "Error Subscribing to GND CMD, MID=0x18A4, RC=0xFFFFFFFF");
-    */
     UtAssert_True(Result == -1, "Result == -1");
 
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
@@ -499,7 +508,7 @@ void LC_SbInit_Test_SubscribeGndCmdError(void)
 
 void LC_SbInit_Test_SubscribeSampleCmdError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     /* Set to generate error message LC_SUB_SAMPLE_CMD_ERR_EID */
     UT_SetDeferredRetcode(UT_KEY(CFE_SB_Subscribe), 3, -1);
@@ -508,10 +517,6 @@ void LC_SbInit_Test_SubscribeSampleCmdError(void)
     Result = LC_SbInit();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_SUB_SAMPLE_CMD_ERR_EID, CFE_EVS_ERROR, "Error Subscribing to Sample CMD,
-       MID=0x18A6, RC=0xFFFFFFFF"), "Error Subscribing to Sample CMD, MID=0x18A6, RC=0xFFFFFFFF");
-    */
     UtAssert_True(Result == -1, "Result == -1");
 
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
@@ -554,6 +559,7 @@ void LC_TableInit_Test_LoadDefaultTables(void)
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RegisterCDS), CFE_ES_CDS_ALREADY_EXISTS);
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RestoreFromCDS), CFE_SUCCESS);
     LC_AppData.CDSSavedOnExit = LC_CDS_SAVED;
+    LC_AppData.CurrentLCState = 0x99; /* Non default value */
 
     /* Hit table info updated case for LC_LoadDefaultTables */
     UT_SetDeferredRetcode(UT_KEY(CFE_TBL_GetAddress), 4, CFE_TBL_INFO_UPDATED);
@@ -569,10 +575,18 @@ void LC_TableInit_Test_LoadDefaultTables(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UtAssert_INT32_EQ(context_CFE_EVS_SendEvent[0].EventID, LC_CDS_UPDATED_INF_EID);
+    UtAssert_STUB_COUNT(LC_ResetCounters, 1);                              /* HK data is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsWP, 1);                             /* Result Table is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsAP, 1);                             /* AP Result Table is not stale */
+    UtAssert_UINT8_EQ(LC_AppData.CurrentLCState, LC_STATE_POWER_ON_RESET); /* CurrentState reset back to default */
 
     /* Reset SendEvent and don't recover WDT */
     UT_ResetState(UT_KEY(CFE_EVS_SendEvent));
-    LC_OperData.TableResults = 0;
+    UT_ResetState(UT_KEY(LC_ResetCounters));
+    UT_ResetState(UT_KEY(LC_ResetResultsWP));
+    UT_ResetState(UT_KEY(LC_ResetResultsAP));
+    LC_OperData.TableResults  = 0;
+    LC_AppData.CurrentLCState = 0x99;
 
     UtAssert_INT32_EQ(LC_TableInit(), CFE_SUCCESS);
 
@@ -585,9 +599,18 @@ void LC_TableInit_Test_LoadDefaultTables(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UtAssert_INT32_EQ(context_CFE_EVS_SendEvent[0].EventID, LC_CDS_UPDATED_INF_EID);
+    UtAssert_STUB_COUNT(LC_ResetCounters, 1);                              /* HK data is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsWP, 1);                             /* Result Table is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsAP, 1);                             /* AP Result Table is not stale */
+    UtAssert_UINT8_EQ(LC_AppData.CurrentLCState, LC_STATE_POWER_ON_RESET); /* CurrentState reset back to default */
 
     /* Reset all states and only restore WRT and ART CDS */
     UT_ResetState(0);
+    UT_ResetState(UT_KEY(LC_ResetCounters));
+    UT_ResetState(UT_KEY(LC_ResetResultsWP));
+    UT_ResetState(UT_KEY(LC_ResetResultsAP));
+    LC_AppData.CurrentLCState = 0x99;
+
     LC_OperData.TableResults = 0;
     UT_SetDeferredRetcode(UT_KEY(CFE_ES_RegisterCDS), 1, CFE_ES_CDS_ALREADY_EXISTS);
     UT_SetDeferredRetcode(UT_KEY(CFE_ES_RegisterCDS), 1, CFE_ES_CDS_ALREADY_EXISTS);
@@ -603,9 +626,18 @@ void LC_TableInit_Test_LoadDefaultTables(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UtAssert_INT32_EQ(context_CFE_EVS_SendEvent[0].EventID, LC_CDS_UPDATED_INF_EID);
+    UtAssert_STUB_COUNT(LC_ResetCounters, 1);                              /* HK data is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsWP, 1);                             /* Result Table is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsAP, 1);                             /* AP Result Table is not stale */
+    UtAssert_UINT8_EQ(LC_AppData.CurrentLCState, LC_STATE_POWER_ON_RESET); /* CurrentState reset back to default */
 
     /* Reset all states and only restore WRT */
     UT_ResetState(0);
+    UT_ResetState(UT_KEY(LC_ResetCounters));
+    UT_ResetState(UT_KEY(LC_ResetResultsWP));
+    UT_ResetState(UT_KEY(LC_ResetResultsAP));
+    LC_AppData.CurrentLCState = 0x99;
+
     LC_OperData.TableResults = 0;
     UT_SetDeferredRetcode(UT_KEY(CFE_ES_RegisterCDS), 1, CFE_ES_CDS_ALREADY_EXISTS);
 
@@ -620,6 +652,10 @@ void LC_TableInit_Test_LoadDefaultTables(void)
 
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
     UtAssert_INT32_EQ(context_CFE_EVS_SendEvent[0].EventID, LC_CDS_UPDATED_INF_EID);
+    UtAssert_STUB_COUNT(LC_ResetCounters, 1);                              /* HK data is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsWP, 1);                             /* Result Table is not stale */
+    UtAssert_STUB_COUNT(LC_ResetResultsAP, 1);                             /* AP Result Table is not stale */
+    UtAssert_UINT8_EQ(LC_AppData.CurrentLCState, LC_STATE_POWER_ON_RESET); /* CurrentState reset back to default */
 }
 
 void LC_TableInit_Test_GetWDTAddressError(void)
@@ -744,7 +780,7 @@ void LC_TableInit_Test_GetADTAddressUpdated(void)
 
 void LC_TableInit_Test_CreateTaskCDSError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
     LC_OperData.HaveActiveCDS = true;
 
     /* force LC_CreateTaskCDS to fail */
@@ -758,7 +794,7 @@ void LC_TableInit_Test_CreateTaskCDSError(void)
 
 void LC_TableInit_Test_Nominal(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.HaveActiveCDS = true;
 
@@ -790,7 +826,7 @@ void LC_TableInit_Test_Nominal(void)
 
 void LC_CreateResultTables_Test_Nominal(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults = 0;
 
@@ -808,7 +844,7 @@ void LC_CreateResultTables_Test_Nominal(void)
 
 void LC_CreateResultTables_Test_WRTRegisterError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults = 0;
 
@@ -819,10 +855,6 @@ void LC_CreateResultTables_Test_WRTRegisterError(void)
     Result = LC_CreateResultTables();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_WRT_REGISTER_ERR_EID, CFE_EVS_ERROR, "Error registering WRT, RC=0xFFFFFFFF"),
-            "Error registering WRT, RC=0xFFFFFFFF");
-    */
     UtAssert_True(LC_OperData.TableResults == 0, "LC_OperData.TableResults == 0");
     UtAssert_True(Result == -1, "Result == -1");
 
@@ -832,7 +864,7 @@ void LC_CreateResultTables_Test_WRTRegisterError(void)
 
 void LC_CreateResultTables_Test_WRTGetAddressError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults = 0;
 
@@ -843,10 +875,6 @@ void LC_CreateResultTables_Test_WRTGetAddressError(void)
     Result = LC_CreateResultTables();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_WRT_GETADDR_ERR_EID, CFE_EVS_ERROR, "Error getting WRT address, RC=0xFFFFFFFF"),
-            "Error getting WRT address, RC=0xFFFFFFFF");
-    */
     UtAssert_True(LC_OperData.TableResults == 0, "LC_OperData.TableResults == 0");
     UtAssert_True(Result == -1, "Result == -1");
 
@@ -856,7 +884,7 @@ void LC_CreateResultTables_Test_WRTGetAddressError(void)
 
 void LC_CreateResultTables_Test_ARTRegisterError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults = 0;
 
@@ -867,10 +895,6 @@ void LC_CreateResultTables_Test_ARTRegisterError(void)
     Result = LC_CreateResultTables();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_ART_REGISTER_ERR_EID, CFE_EVS_ERROR, "Error registering ART, RC=0xFFFFFFFF"),
-            "Error registering ART, RC=0xFFFFFFFF");
-    */
     UtAssert_True(LC_OperData.TableResults == LC_WRT_TBL_CREATED, "LC_OperData.TableResults == LC_WRT_TBL_CREATED");
     UtAssert_True(Result == -1, "Result == -1");
 
@@ -880,7 +904,7 @@ void LC_CreateResultTables_Test_ARTRegisterError(void)
 
 void LC_CreateResultTables_Test_ARTGetAddressError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults = 0;
 
@@ -891,10 +915,6 @@ void LC_CreateResultTables_Test_ARTGetAddressError(void)
     Result = LC_CreateResultTables();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_ART_GETADDR_ERR_EID, CFE_EVS_ERROR, "Error getting ART address, RC=0xFFFFFFFF"),
-            "Error getting ART address, RC=0xFFFFFFFF");
-    */
     UtAssert_True(LC_OperData.TableResults == LC_WRT_TBL_CREATED, "LC_OperData.TableResults == LC_WRT_TBL_CREATED");
     UtAssert_True(Result == -1, "Result == -1");
 
@@ -904,7 +924,7 @@ void LC_CreateResultTables_Test_ARTGetAddressError(void)
 
 void LC_CreateDefinitionTables_Test_NominalCDSActive(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults  = 0;
     LC_OperData.HaveActiveCDS = true;
@@ -926,7 +946,7 @@ void LC_CreateDefinitionTables_Test_NominalCDSActive(void)
 
 void LC_CreateDefinitionTables_Test_NominalCDSInactive(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults  = 0;
     LC_OperData.HaveActiveCDS = false;
@@ -948,11 +968,12 @@ void LC_CreateDefinitionTables_Test_NominalCDSInactive(void)
 
 void LC_CreateDefinitionTables_Test_WDTReRegisterThenInfoRecovered(void)
 {
-    int32 Result;
-    int32 strCmpResult;
-    char  ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
+    CFE_Status_t Result;
+    int32        strCmpResult;
+    char         ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
 
-    snprintf(ExpectedEventString, CFE_MISSION_EVS_MAX_MESSAGE_LENGTH,
+    snprintf(ExpectedEventString,
+             CFE_MISSION_EVS_MAX_MESSAGE_LENGTH,
              "Error registering WDT as critical table, retrying with default options, RC=0x%%08X");
 
     LC_OperData.TableResults  = 0;
@@ -969,8 +990,8 @@ void LC_CreateDefinitionTables_Test_WDTReRegisterThenInfoRecovered(void)
     /* Verify results */
     UtAssert_True(Result == CFE_SUCCESS, "Result == CFE_SUCCESS");
     UtAssert_True(LC_OperData.HaveActiveCDS == false, "LC_OperData.HaveActiveCDS == false");
-    UtAssert_True(LC_OperData.TableResults ==
-                      (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_CRITICAL_TBL | LC_ADT_TBL_RESTORED),
+    UtAssert_True(LC_OperData.TableResults
+                      == (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_CRITICAL_TBL | LC_ADT_TBL_RESTORED),
                   "LC_OperData.TableResults == (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_CRITICAL_TBL | "
                   "LC_ADT_TBL_RESTORED)");
 
@@ -986,11 +1007,12 @@ void LC_CreateDefinitionTables_Test_WDTReRegisterThenInfoRecovered(void)
 
 void LC_CreateDefinitionTables_Test_ADTReRegisterThenInfoRecovered(void)
 {
-    int32 Result;
-    int32 strCmpResult;
-    char  ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
+    CFE_Status_t Result;
+    int32        strCmpResult;
+    char         ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
 
-    snprintf(ExpectedEventString, CFE_MISSION_EVS_MAX_MESSAGE_LENGTH,
+    snprintf(ExpectedEventString,
+             CFE_MISSION_EVS_MAX_MESSAGE_LENGTH,
              "Error registering ADT as critical table, retrying with default options, RC=0x%%08X");
 
     LC_OperData.TableResults  = 0;
@@ -1007,8 +1029,8 @@ void LC_CreateDefinitionTables_Test_ADTReRegisterThenInfoRecovered(void)
     /* Verify results */
     UtAssert_True(Result == CFE_SUCCESS, "Result == CFE_SUCCESS");
     UtAssert_True(LC_OperData.HaveActiveCDS == false, "LC_OperData.HaveActiveCDS == false");
-    UtAssert_True(LC_OperData.TableResults ==
-                      (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_CRITICAL_TBL | LC_ADT_TBL_RESTORED),
+    UtAssert_True(LC_OperData.TableResults
+                      == (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_CRITICAL_TBL | LC_ADT_TBL_RESTORED),
                   "LC_OperData.TableResults == (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_CRITICAL_TBL | "
                   "LC_ADT_TBL_RESTORED)");
 
@@ -1024,7 +1046,7 @@ void LC_CreateDefinitionTables_Test_ADTReRegisterThenInfoRecovered(void)
 
 void LC_CreateDefinitionTables_Test_WDTCriticalADTNoncritical(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.TableResults  = 0;
     LC_OperData.HaveActiveCDS = false;
@@ -1039,8 +1061,8 @@ void LC_CreateDefinitionTables_Test_WDTCriticalADTNoncritical(void)
 
     /* Verify results */
     UtAssert_True(Result == CFE_SUCCESS, "Result == CFE_SUCCESS");
-    UtAssert_True(LC_OperData.TableResults ==
-                      (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_NOT_CRITICAL | LC_WDT_NOT_CRITICAL),
+    UtAssert_True(LC_OperData.TableResults
+                      == (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_NOT_CRITICAL | LC_WDT_NOT_CRITICAL),
                   "LC_OperData.TableResults == (LC_WDT_CRITICAL_TBL | LC_WDT_TBL_RESTORED | LC_ADT_NOT_CRITICAL | "
                   "LC_WDT_NOT_CRITICAL)");
 
@@ -1103,7 +1125,7 @@ void LC_CreateDefinitionTables_Test_ADTRegisterError(void)
 
 void LC_LoadDefaultTables_Test_NominalActiveCDS(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.HaveActiveCDS = true;
 
@@ -1119,8 +1141,9 @@ void LC_LoadDefaultTables_Test_NominalActiveCDS(void)
     /* Verify results */
     UtAssert_True(Result == CFE_SUCCESS, "Result == CFE_SUCCESS");
 
-    UtAssert_True(LC_OperData.TableResults == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA |
-                                               LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA | LC_CDS_UPDATED),
+    UtAssert_True(LC_OperData.TableResults
+                      == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA | LC_ART_DEFAULT_DATA
+                          | LC_APP_DEFAULT_DATA | LC_CDS_UPDATED),
                   "LC_OperData.TableResults == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA | "
                   "LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA | LC_CDS_UPDATED)");
 
@@ -1133,7 +1156,7 @@ void LC_LoadDefaultTables_Test_NominalActiveCDS(void)
 
 void LC_LoadDefaultTables_Test_ActiveCDSNotSuccess(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.HaveActiveCDS = true;
 
@@ -1153,8 +1176,9 @@ void LC_LoadDefaultTables_Test_ActiveCDSNotSuccess(void)
     /* Verify results */
     UtAssert_INT32_EQ(Result, CFE_SUCCESS);
 
-    UtAssert_INT32_EQ(LC_OperData.TableResults, (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA |
-                                                 LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA));
+    UtAssert_INT32_EQ(
+        LC_OperData.TableResults,
+        (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA | LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA));
 
     UtAssert_INT32_EQ(LC_AppData.CurrentLCState, LC_STATE_POWER_ON_RESET);
 
@@ -1167,7 +1191,7 @@ void LC_LoadDefaultTables_Test_ActiveCDSNotSuccess(void)
 
 void LC_LoadDefaultTables_Test_NominalInactiveCDS(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
     LC_OperData.HaveActiveCDS = false;
 
     /* Set to satisfy all instances of condition "Result == CFE_SUCCESS" after calls to CFE_TBL_Load */
@@ -1182,8 +1206,9 @@ void LC_LoadDefaultTables_Test_NominalInactiveCDS(void)
     /* Verify results */
     UtAssert_True(Result == CFE_SUCCESS, "Result == CFE_SUCCESS");
 
-    UtAssert_True(LC_OperData.TableResults == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA |
-                                               LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA),
+    UtAssert_True(LC_OperData.TableResults
+                      == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA | LC_ART_DEFAULT_DATA
+                          | LC_APP_DEFAULT_DATA),
                   "LC_OperData.TableResults == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA | "
                   "LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA)");
 
@@ -1196,7 +1221,7 @@ void LC_LoadDefaultTables_Test_NominalInactiveCDS(void)
 
 void LC_LoadDefaultTables_Test_LoadWDTError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.HaveActiveCDS = false;
 
@@ -1207,10 +1232,6 @@ void LC_LoadDefaultTables_Test_LoadWDTError(void)
     Result = LC_LoadDefaultTables();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_WDT_LOAD_ERR_EID, CFE_EVS_ERROR, "Error (RC=0xFFFFFFFF) Loading WDT with '"
-       LC_WDT_FILENAME "'"), "Error (RC=0xFFFFFFFF) Loading WDT with '" LC_WDT_FILENAME "'");
-    */
     UtAssert_True(Result == -1, "Result == -1");
 
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
@@ -1219,7 +1240,7 @@ void LC_LoadDefaultTables_Test_LoadWDTError(void)
 
 void LC_LoadDefaultTables_Test_GetWDTAddressError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.HaveActiveCDS = false;
 
@@ -1233,10 +1254,6 @@ void LC_LoadDefaultTables_Test_GetWDTAddressError(void)
     Result = LC_LoadDefaultTables();
 
     /* Verify results */
-    /*    UtAssert_True
-            (Ut_CFE_EVS_EventSent(LC_WDT_GETADDR_ERR_EID, CFE_EVS_ERROR, "Error getting WDT address, RC=0xFFFFFFFF"),
-            "Error getting WDT address, RC=0xFFFFFFFF");
-    */
     UtAssert_True(Result == -1, "Result == -1");
 
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
@@ -1245,7 +1262,7 @@ void LC_LoadDefaultTables_Test_GetWDTAddressError(void)
 
 void LC_LoadDefaultTables_Test_LoadADTError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.HaveActiveCDS = false;
 
@@ -1259,10 +1276,6 @@ void LC_LoadDefaultTables_Test_LoadADTError(void)
     Result = LC_LoadDefaultTables();
 
     /* Verify results */
-    /*UtAssert_True
-        (Ut_CFE_EVS_EventSent(LC_ADT_LOAD_ERR_EID, CFE_EVS_ERROR, "Error (RC=0xCC000013) Loading ADT with '"
-       LC_ADT_FILENAME "'"), "Error (RC=0xCC000013) Loading ADT with '" LC_ADT_FILENAME "'");
-*/
     UtAssert_INT32_EQ(Result, -1);
 
     call_count_CFE_EVS_SendEvent = UT_GetStubCount(UT_KEY(CFE_EVS_SendEvent));
@@ -1283,16 +1296,12 @@ void LC_LoadDefaultTables_Test_GetADTAddressError(void)
     UtAssert_INT32_EQ(LC_LoadDefaultTables(), -1);
 
     /* Verify results */
-    /*UtAssert_True
-        (Ut_CFE_EVS_EventSent(LC_ADT_GETADDR_ERR_EID, CFE_EVS_ERROR, "Error getting ADT address, RC=0xCC000001"),
-        "Error getting ADT address, RC=0xCC000001");
-*/
     UtAssert_STUB_COUNT(CFE_EVS_SendEvent, 1);
 }
 
 void LC_LoadDefaultTables_Test_InfoUpdated(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     LC_OperData.HaveActiveCDS = true;
 
@@ -1308,8 +1317,9 @@ void LC_LoadDefaultTables_Test_InfoUpdated(void)
     /* Verify results */
     UtAssert_True(Result == CFE_TBL_INFO_UPDATED, "Result == CFE_TBL_INFO_UPDATED");
 
-    UtAssert_True(LC_OperData.TableResults == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA |
-                                               LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA | LC_CDS_UPDATED),
+    UtAssert_True(LC_OperData.TableResults
+                      == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA | LC_ART_DEFAULT_DATA
+                          | LC_APP_DEFAULT_DATA | LC_CDS_UPDATED),
                   "LC_OperData.TableResults == (LC_WDT_DEFAULT_TBL | LC_ADT_DEFAULT_TBL | LC_WRT_DEFAULT_DATA | "
                   "LC_ART_DEFAULT_DATA | LC_APP_DEFAULT_DATA | LC_CDS_UPDATED)");
 
@@ -1322,7 +1332,7 @@ void LC_LoadDefaultTables_Test_InfoUpdated(void)
 
 void LC_CreateTaskCDS_Test_Nominal(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RegisterCDS), CFE_SUCCESS);
 
@@ -1342,12 +1352,11 @@ void LC_CreateTaskCDS_Test_Nominal(void)
 
 void LC_CreateTaskCDS_Test_WRTRegisterCDSError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
+    int32        strCmpResult;
+    char         ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
 
     UT_SetDeferredRetcode(UT_KEY(CFE_ES_RegisterCDS), 1, -1);
-
-    int32 strCmpResult;
-    char  ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
 
     snprintf(ExpectedEventString, CFE_MISSION_EVS_MAX_MESSAGE_LENGTH, "Error registering WRT CDS Area, RC=0x%%08X");
 
@@ -1366,12 +1375,11 @@ void LC_CreateTaskCDS_Test_WRTRegisterCDSError(void)
 
 void LC_CreateTaskCDS_Test_ARTRegisterCDSError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
+    int32        strCmpResult;
+    char         ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
 
     UT_SetDeferredRetcode(UT_KEY(CFE_ES_RegisterCDS), 2, -1);
-
-    int32 strCmpResult;
-    char  ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
 
     snprintf(ExpectedEventString, CFE_MISSION_EVS_MAX_MESSAGE_LENGTH, "Error registering ART CDS Area, RC=0x%%08X");
 
@@ -1390,14 +1398,14 @@ void LC_CreateTaskCDS_Test_ARTRegisterCDSError(void)
 
 void LC_CreateTaskCDS_Test_AppDataRegisterCDSError(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
+    int32        strCmpResult;
+    char         ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
 
     UT_SetDeferredRetcode(UT_KEY(CFE_ES_RegisterCDS), 3, -1);
 
-    int32 strCmpResult;
-    char  ExpectedEventString[CFE_MISSION_EVS_MAX_MESSAGE_LENGTH];
-
-    snprintf(ExpectedEventString, CFE_MISSION_EVS_MAX_MESSAGE_LENGTH,
+    snprintf(ExpectedEventString,
+             CFE_MISSION_EVS_MAX_MESSAGE_LENGTH,
              "Error registering application data CDS Area, RC=0x%%08X");
 
     Result = LC_CreateTaskCDS();
@@ -1415,7 +1423,7 @@ void LC_CreateTaskCDS_Test_AppDataRegisterCDSError(void)
 
 void LC_CreateTaskCDS_Test_RestoreSuccess(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RegisterCDS), CFE_ES_CDS_ALREADY_EXISTS);
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RestoreFromCDS), CFE_SUCCESS);
@@ -1444,7 +1452,7 @@ void LC_CreateTaskCDS_Test_RestoreSuccess(void)
 
 void LC_CreateTaskCDS_Test_RestoreSuccessCDSNotSaved(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RegisterCDS), CFE_ES_CDS_ALREADY_EXISTS);
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RestoreFromCDS), CFE_SUCCESS);
@@ -1473,7 +1481,7 @@ void LC_CreateTaskCDS_Test_RestoreSuccessCDSNotSaved(void)
 
 void LC_CreateTaskCDS_Test_RestoreFail(void)
 {
-    int32 Result;
+    CFE_Status_t Result;
 
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RegisterCDS), CFE_ES_CDS_ALREADY_EXISTS);
     UT_SetDefaultReturnValue(UT_KEY(CFE_ES_RestoreFromCDS), -1);
@@ -1511,6 +1519,7 @@ void UtTest_Setup(void)
     UtTest_Add(LC_AppMain_Test_SbError, LC_Test_Setup, LC_Test_TearDown, "LC_AppMain_Test_SbError");
 
     UtTest_Add(LC_AppMain_Test_SbTimeout, LC_Test_Setup, LC_Test_TearDown, "LC_AppMain_Test_SbTimeout");
+    UtTest_Add(LC_AppMain_Test_SbNoMessage, LC_Test_Setup, LC_Test_TearDown, "LC_AppMain_Test_SbNoMessage");
 
 #ifndef LC_SAVE_TO_CDS /* default config unit test */
     UtTest_Add(LC_AppInit_Test_Nominal, LC_Test_Setup, LC_Test_TearDown, "LC_AppInit_Test_Nominal");
@@ -1525,89 +1534,161 @@ void UtTest_Setup(void)
 
     UtTest_Add(LC_SbInit_Test_Nominal, LC_Test_Setup, LC_Test_TearDown, "LC_SbInit_Test_Nominal");
     UtTest_Add(LC_SbInit_Test_CreatePipeError, LC_Test_Setup, LC_Test_TearDown, "LC_SbInit_Test_CreatePipeError");
-    UtTest_Add(LC_SbInit_Test_SubscribeHKReqError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_SbInit_Test_SubscribeHKReqError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_SbInit_Test_SubscribeHKReqError");
-    UtTest_Add(LC_SbInit_Test_SubscribeGndCmdError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_SbInit_Test_SubscribeGndCmdError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_SbInit_Test_SubscribeGndCmdError");
-    UtTest_Add(LC_SbInit_Test_SubscribeSampleCmdError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_SbInit_Test_SubscribeSampleCmdError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_SbInit_Test_SubscribeSampleCmdError");
 
-    UtTest_Add(LC_TableInit_Test_CreateTaskCDSError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_CreateTaskCDSError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_CreateTaskCDSError");
-    /* UtTest_Add(LC_TableInit_Test_CDSRestored, LC_Test_Setup, LC_Test_TearDown, "LC_TableInit_Test_CDSRestored"); */
-    /* UtTest_Add(LC_TableInit_Test_CDSUpdated, LC_Test_Setup, LC_Test_TearDown, "LC_TableInit_Test_CDSUpdated"); */
-    UtTest_Add(LC_TableInit_Test_CreateResultsTablesError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_CreateResultsTablesError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_CreateResultsTablesError");
-    UtTest_Add(LC_TableInit_Test_CreateDefinitionTablesError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_CreateDefinitionTablesError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_CreateDefinitionTablesError");
 
     UtTest_Add(LC_TableInit_Test_Nominal, LC_Test_Setup, LC_Test_TearDown, "LC_TableInit_Test_Nominal");
-    UtTest_Add(LC_TableInit_Test_LoadDefaultTables, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_LoadDefaultTables,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_LoadDefaultTables");
-    UtTest_Add(LC_TableInit_Test_GetWDTAddressError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_GetWDTAddressError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_GetWDTAddressError");
-    UtTest_Add(LC_TableInit_Test_GetWDTAddressUpdated, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_GetWDTAddressUpdated,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_GetWDTAddressUpdated");
-    UtTest_Add(LC_TableInit_Test_GetADTAddressError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_GetADTAddressError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_GetADTAddressError");
-    UtTest_Add(LC_TableInit_Test_GetADTAddressUpdated, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_TableInit_Test_GetADTAddressUpdated,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_TableInit_Test_GetADTAddressUpdated");
 
-    UtTest_Add(LC_CreateResultTables_Test_Nominal, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateResultTables_Test_Nominal,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateResultTables_Test_Nominal");
-    UtTest_Add(LC_CreateResultTables_Test_WRTRegisterError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateResultTables_Test_WRTRegisterError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateResultTables_Test_WRTRegisterError");
-    UtTest_Add(LC_CreateResultTables_Test_WRTGetAddressError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateResultTables_Test_WRTGetAddressError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateResultTables_Test_WRTGetAddressError");
-    UtTest_Add(LC_CreateResultTables_Test_ARTRegisterError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateResultTables_Test_ARTRegisterError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateResultTables_Test_ARTRegisterError");
-    UtTest_Add(LC_CreateResultTables_Test_ARTGetAddressError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateResultTables_Test_ARTGetAddressError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateResultTables_Test_ARTGetAddressError");
 
-    UtTest_Add(LC_CreateDefinitionTables_Test_NominalCDSActive, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_NominalCDSActive,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_NominalCDSActive");
-    UtTest_Add(LC_CreateDefinitionTables_Test_NominalCDSInactive, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_NominalCDSInactive,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_NominalCDSInactive");
-    UtTest_Add(LC_CreateDefinitionTables_Test_WDTReRegisterThenInfoRecovered, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_WDTReRegisterThenInfoRecovered,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_WDTReRegisterThenInfoRecovered");
-    UtTest_Add(LC_CreateDefinitionTables_Test_ADTReRegisterThenInfoRecovered, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_ADTReRegisterThenInfoRecovered,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_ADTReRegisterThenInfoRecovered");
-    UtTest_Add(LC_CreateDefinitionTables_Test_WDTReRegisterError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_WDTReRegisterError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_WDTReRegisterError");
-    UtTest_Add(LC_CreateDefinitionTables_Test_WDTCriticalADTNoncritical, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_WDTCriticalADTNoncritical,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_WDTCriticalADTNoncritical");
-    UtTest_Add(LC_CreateDefinitionTables_Test_WDTRegisterError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_WDTRegisterError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_WDTRegisterError");
-    UtTest_Add(LC_CreateDefinitionTables_Test_ADTRegisterError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateDefinitionTables_Test_ADTRegisterError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateDefinitionTables_Test_ADTRegisterError");
 
-    UtTest_Add(LC_LoadDefaultTables_Test_NominalActiveCDS, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_NominalActiveCDS,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_NominalActiveCDS");
-    UtTest_Add(LC_LoadDefaultTables_Test_ActiveCDSNotSuccess, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_ActiveCDSNotSuccess,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_ActiveCDSNotSuccess");
-    UtTest_Add(LC_LoadDefaultTables_Test_NominalInactiveCDS, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_NominalInactiveCDS,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_NominalInactiveCDS");
-    UtTest_Add(LC_LoadDefaultTables_Test_LoadWDTError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_LoadWDTError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_LoadWDTError");
-    UtTest_Add(LC_LoadDefaultTables_Test_GetWDTAddressError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_GetWDTAddressError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_GetWDTAddressError");
-    UtTest_Add(LC_LoadDefaultTables_Test_LoadADTError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_LoadADTError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_LoadADTError");
-    UtTest_Add(LC_LoadDefaultTables_Test_GetADTAddressError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_GetADTAddressError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_GetADTAddressError");
-    UtTest_Add(LC_LoadDefaultTables_Test_InfoUpdated, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_LoadDefaultTables_Test_InfoUpdated,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_LoadDefaultTables_Test_InfoUpdated");
 
     UtTest_Add(LC_CreateTaskCDS_Test_Nominal, LC_Test_Setup, LC_Test_TearDown, "LC_CreateTaskCDS_Test_Nominal");
-    UtTest_Add(LC_CreateTaskCDS_Test_WRTRegisterCDSError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateTaskCDS_Test_WRTRegisterCDSError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateTaskCDS_Test_WRTRegisterCDSError");
-    UtTest_Add(LC_CreateTaskCDS_Test_ARTRegisterCDSError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateTaskCDS_Test_ARTRegisterCDSError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateTaskCDS_Test_ARTRegisterCDSError");
-    UtTest_Add(LC_CreateTaskCDS_Test_AppDataRegisterCDSError, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateTaskCDS_Test_AppDataRegisterCDSError,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateTaskCDS_Test_AppDataRegisterCDSError");
-    UtTest_Add(LC_CreateTaskCDS_Test_RestoreSuccess, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateTaskCDS_Test_RestoreSuccess,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateTaskCDS_Test_RestoreSuccess");
-    UtTest_Add(LC_CreateTaskCDS_Test_RestoreSuccessCDSNotSaved, LC_Test_Setup, LC_Test_TearDown,
+    UtTest_Add(LC_CreateTaskCDS_Test_RestoreSuccessCDSNotSaved,
+               LC_Test_Setup,
+               LC_Test_TearDown,
                "LC_CreateTaskCDS_Test_RestoreSuccessCDSNotSaved");
     UtTest_Add(LC_CreateTaskCDS_Test_RestoreFail, LC_Test_Setup, LC_Test_TearDown, "LC_CreateTaskCDS_Test_RestoreFail");
 }
